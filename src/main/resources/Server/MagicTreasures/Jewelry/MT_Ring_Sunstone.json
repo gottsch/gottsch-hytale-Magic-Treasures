@@ -1,0 +1,11 @@
+{
+  "Type": "Ring",
+  "Material": "Gold",
+  "Style": "Regular",
+  "Gem": "Topaz",
+  "Name": "Sunstone",
+  "Cut": "Fine",
+  "Spells": [
+    "Sunmend"
+  ]
+}

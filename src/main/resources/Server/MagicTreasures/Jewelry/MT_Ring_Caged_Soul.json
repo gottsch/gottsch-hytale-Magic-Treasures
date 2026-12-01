@@ -1,0 +1,11 @@
+{
+  "Type": "Ring",
+  "Material": "Silver",
+  "Style": "Regular",
+  "Gem": "Topaz",
+  "Name": "Caged Soul",
+  "Spells": [
+    "Vampiric_Kiss"
+  ],
+  "SoulCharge": 5
+}

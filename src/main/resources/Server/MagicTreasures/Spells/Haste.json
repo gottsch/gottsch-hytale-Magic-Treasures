@@ -1,0 +1,8 @@
+{
+  "Name": "Haste",
+  "Kind": "Haste",
+  "Level": 4,
+  "Cost": 2,
+  "Cooldown": 5,
+  "Effect": 2
+}

@@ -1,0 +1,38 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.MT_Ring_Frost_Crystal.name",
+    "Description": "server.items.MT_Ring_Frost_Crystal.description"
+  },
+  "Icon": "Icons/Items/MagicTreasures/MT_Ring_Frost_Crystal.png",
+  "Quality": "Rare",
+  "ItemLevel": 4,
+  "Categories": [
+    "Items.Ingredients"
+  ],
+  "Tags": {
+    "Family": [
+      "MT_Jewelry"
+    ]
+  },
+  "Model": "Items/MagicTreasures/Rings/Ring_Frost_Crystal.blockymodel",
+  "Texture": "Items/MagicTreasures/Rings/Ring_Frost_Crystal.png",
+  "PlayerAnimationsId": "Item",
+  "Utility": {
+    "Compatible": true
+  },
+  "MaxStack": 1,
+  "Scale": 1.0,
+  "ItemSoundSetId": "ISS_Items_Gems",
+  "Interactions": {
+    "Secondary": {
+      "Interactions": [
+        {
+          "Type": "OpenCustomUI",
+          "Page": {
+            "Id": "MT_Imbue"
+          }
+        }
+      ]
+    }
+  }
+}

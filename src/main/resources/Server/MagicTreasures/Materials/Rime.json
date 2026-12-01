@@ -1,0 +1,20 @@
+{
+  "Mana": 30,
+  "Uses": 50,
+  "RefillPerMinute": 3,
+  "Repairs": 0,
+  "MaxLevel": 4,
+  "Quality": "Uncommon",
+  "Factors": {
+    "Effect": 1.1
+  },
+  "Elements": [
+    {
+      "Element": "Ice",
+      "Kind": "Resistance",
+      "Chance": 1.0,
+      "Min": 0.1,
+      "Max": 0.15
+    }
+  ]
+}

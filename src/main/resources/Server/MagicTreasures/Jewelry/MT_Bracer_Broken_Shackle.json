@@ -1,0 +1,13 @@
+{
+  "Type": "Bracer",
+  "Material": "Copper",
+  "Style": "Great",
+  "Name": "Broken Shackle",
+  "Spells": [
+    "Break_Free"
+  ],
+  "SpellOverrides": {
+    "Cooldown": 12,
+    "Duration": 4
+  }
+}

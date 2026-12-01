@@ -1,0 +1,12 @@
+{
+  "Type": "Ring",
+  "Material": "Copper",
+  "Style": "Regular",
+  "Gem": "Emerald",
+  "Name": "Heartwood",
+  "Cut": "Fine",
+  "Spells": [
+    "Healing",
+    "Stoneskin"
+  ]
+}

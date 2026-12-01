@@ -1,0 +1,38 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.MT_Ring_Sunstone.name",
+    "Description": "server.items.MT_Ring_Sunstone.description"
+  },
+  "Icon": "Icons/Items/MagicTreasures/MT_Ring_Sunstone.png",
+  "Quality": "Rare",
+  "ItemLevel": 6,
+  "Categories": [
+    "Items.Ingredients"
+  ],
+  "Tags": {
+    "Family": [
+      "MT_Jewelry"
+    ]
+  },
+  "Model": "Items/MagicTreasures/Rings/Ring_Sunstone.blockymodel",
+  "Texture": "Items/MagicTreasures/Rings/Ring_Sunstone.png",
+  "PlayerAnimationsId": "Item",
+  "Utility": {
+    "Compatible": true
+  },
+  "MaxStack": 1,
+  "Scale": 1.0,
+  "ItemSoundSetId": "ISS_Items_Gems",
+  "Interactions": {
+    "Secondary": {
+      "Interactions": [
+        {
+          "Type": "OpenCustomUI",
+          "Page": {
+            "Id": "MT_Imbue"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "Type": "Necklace",
+  "Material": "Silver",
+  "Style": "Regular",
+  "Name": "Feather Charm",
+  "Spells": [
+    "Featherfall"
+  ],
+  "SpellOverrides": {
+    "Effect": 0.8,
+    "Cooldown": 8
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "Name": "Featherfall",
+  "Kind": "Featherfall",
+  "Level": 2,
+  "Cost": 4,
+  "Cooldown": 15,
+  "Effect": 0.6,
+  "Element": "Fall"
+}

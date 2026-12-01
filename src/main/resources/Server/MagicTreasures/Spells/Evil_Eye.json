@@ -1,0 +1,10 @@
+{
+  "Name": "Evil Eye",
+  "Kind": "Hex",
+  "Level": 3,
+  "Cost": 3,
+  "Cooldown": 12,
+  "Duration": 4,
+  "Element": "Physical,Projectile,Elemental",
+  "EntityEffect": "MT_Spell_Evil_Eye"
+}

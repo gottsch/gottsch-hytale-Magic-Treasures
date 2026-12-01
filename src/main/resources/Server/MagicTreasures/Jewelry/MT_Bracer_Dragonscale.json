@@ -1,0 +1,11 @@
+{
+  "Type": "Bracer",
+  "Material": "Gold",
+  "Style": "Great",
+  "Gem": "Ruby",
+  "Name": "Dragonscale Bracer",
+  "Cut": "Flawless",
+  "Spells": [
+    "Dragonscale"
+  ]
+}

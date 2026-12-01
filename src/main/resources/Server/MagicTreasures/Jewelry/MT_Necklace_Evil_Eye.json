@@ -1,0 +1,15 @@
+{
+  "Type": "Necklace",
+  "Material": "Iron",
+  "Style": "Great",
+  "Gem": "Ruby",
+  "Name": "Evil Eye Amulet",
+  "Cut": "Flawless",
+  "Spells": [
+    "Evil_Eye"
+  ],
+  "SpellOverrides": {
+    "Cooldown": 8,
+    "Duration": 6
+  }
+}

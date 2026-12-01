@@ -1,0 +1,12 @@
+{
+  "Type": "Ring",
+  "Material": "Rime",
+  "Style": "Regular",
+  "Name": "Rimeshard",
+  "Spells": [
+    "Greater_Frost_Strike"
+  ],
+  "SpellOverrides": {
+    "Effect": 28
+  }
+}

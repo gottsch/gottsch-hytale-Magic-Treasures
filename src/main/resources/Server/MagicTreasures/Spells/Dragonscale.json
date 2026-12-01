@@ -1,0 +1,11 @@
+{
+  "Name": "Dragonscale",
+  "Kind": "Ward",
+  "Level": 5,
+  "Cost": 20,
+  "Cooldown": 90,
+  "Duration": 45,
+  "Element": "Fire",
+  "EntityEffect": "MT_Spell_Dragonscale",
+  "Clears": "Burn, Lava_Burn, Flame_Staff_Burn"
+}

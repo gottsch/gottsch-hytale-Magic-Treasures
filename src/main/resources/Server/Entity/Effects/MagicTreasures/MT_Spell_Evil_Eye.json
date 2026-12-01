@@ -1,0 +1,17 @@
+{
+  "Duration": 4,
+  "OverlapBehavior": "Overwrite",
+  "RemovalBehavior": "Duration",
+  "Debuff": true,
+  "StatusEffectIcon": "Icons/ItemsGenerated/Potion_Poison_Minor.png",
+  "OutgoingDamage": {
+    "Physical": [{ "CalculationType": "Percent", "Amount": -0.25 }],
+    "Elemental": [{ "CalculationType": "Percent", "Amount": -0.25 }],
+    "Projectile": [{ "CalculationType": "Percent", "Amount": -0.25 }]
+  },
+  "ApplicationEffects": {
+    "EntityTopTint": "#b0103a",
+    "EntityBottomTint": "#3a0618",
+    "HorizontalSpeedMultiplier": 0.7
+  }
+}

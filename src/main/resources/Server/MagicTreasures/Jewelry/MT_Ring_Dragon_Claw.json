@@ -1,0 +1,12 @@
+{
+  "Type": "Ring",
+  "Material": "Iron",
+  "Style": "Great",
+  "Gem": "Ruby",
+  "Name": "Dragon's Claw",
+  "Cut": "Flawless",
+  "Spells": [
+    "Greater_Fire_Strike",
+    "Fire_Ward"
+  ]
+}

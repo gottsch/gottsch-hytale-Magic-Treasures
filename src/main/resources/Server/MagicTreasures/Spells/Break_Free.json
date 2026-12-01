@@ -1,0 +1,9 @@
+{
+  "Name": "Break Free",
+  "Kind": "Break_Free",
+  "Level": 2,
+  "Cost": 4,
+  "Cooldown": 20,
+  "Duration": 3,
+  "EntityEffect": "MT_Spell_Break_Free"
+}

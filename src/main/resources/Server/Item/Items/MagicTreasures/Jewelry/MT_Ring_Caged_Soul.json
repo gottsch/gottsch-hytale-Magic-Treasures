@@ -1,0 +1,38 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.MT_Ring_Caged_Soul.name",
+    "Description": "server.items.MT_Ring_Caged_Soul.description"
+  },
+  "Icon": "Icons/Items/MagicTreasures/MT_Ring_Caged_Soul.png",
+  "Quality": "Rare",
+  "ItemLevel": 5,
+  "Categories": [
+    "Items.Ingredients"
+  ],
+  "Tags": {
+    "Family": [
+      "MT_Jewelry"
+    ]
+  },
+  "Model": "Items/MagicTreasures/Rings/Ring_Caged_Soul.blockymodel",
+  "Texture": "Items/MagicTreasures/Rings/Ring_Caged_Soul.png",
+  "PlayerAnimationsId": "Item",
+  "Utility": {
+    "Compatible": true
+  },
+  "MaxStack": 1,
+  "Scale": 1.0,
+  "ItemSoundSetId": "ISS_Items_Gems",
+  "Interactions": {
+    "Secondary": {
+      "Interactions": [
+        {
+          "Type": "OpenCustomUI",
+          "Page": {
+            "Id": "MT_Imbue"
+          }
+        }
+      ]
+    }
+  }
+}
