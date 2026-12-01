@@ -54,6 +54,9 @@ public class JewelryState {
             // when its charge was last brought up to date, in epoch ms (v1.2): a piece refills
             // from this wherever it is, worn or not (Refill)
             .append(new KeyedCodec<>("RefilledAt", Codec.LONG), (s, v) -> s.refilledAt = v, s -> s.refilledAt).add()
+            // its spells and runes switched off from the Treasures Case (v1.3, Nov 19): it
+            // casts and boosts nothing until switched on again; absent means on
+            .append(new KeyedCodec<>("Paused", Codec.BOOLEAN), (s, v) -> s.paused = v, s -> s.paused).add()
             .build();
 
     public static final KeyedCodec<JewelryState> KEYED_CODEC = new KeyedCodec<>(KEY, CODEC);
@@ -70,6 +73,7 @@ public class JewelryState {
     protected String[] elements = NONE;
     protected Boolean rolled;
     protected Long refilledAt;
+    protected Boolean paused;
 
     public JewelryState() {
     }
@@ -106,6 +110,7 @@ public class JewelryState {
         c.elements = getElements().clone();
         c.rolled = rolled;
         c.refilledAt = refilledAt;
+        c.paused = paused;
         return c;
     }
 
@@ -178,6 +183,19 @@ public class JewelryState {
 
     public JewelryState setRecharges(int recharges) {
         this.recharges = recharges;
+        return this;
+    }
+
+    /**
+     * @return true if the piece's spells and runes are switched off (from the Treasures Case)
+     */
+    public boolean isPaused() {
+        return paused != null && paused;
+    }
+
+    public JewelryState setPaused(boolean paused) {
+        // null when on, so pieces never paused keep their metadata as it was
+        this.paused = paused ? Boolean.TRUE : null;
         return this;
     }
 

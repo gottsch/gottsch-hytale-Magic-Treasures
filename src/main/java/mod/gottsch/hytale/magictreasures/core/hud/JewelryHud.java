@@ -153,7 +153,15 @@ public class JewelryHud extends CustomUIHud {
         }
         HudManager hudManager = player.getHudManager();
         CustomUIHud existing = hudManager.getCustomHud(KEY);
-        boolean bars = HudSettings.cooldownBars(ref, store);
+        HudSettings settings = HudSettings.of(ref, store);
+        if (settings.getHudShow() == HudSettings.HudShow.OFF) {
+            // switched off from the Treasures Case (v1.3)
+            if (existing instanceof JewelryHud) {
+                hudManager.removeCustomHud(playerRef, KEY);
+            }
+            return;
+        }
+        boolean bars = settings.isCooldownBars();
         JewelryHud hud;
         if (existing instanceof JewelryHud jewelryHud && jewelryHud.cooldownBars == bars) {
             hud = jewelryHud;
@@ -167,14 +175,19 @@ public class JewelryHud extends CustomUIHud {
         } else {
             return;
         }
-        hud.show(playerRef, worn);
+        hud.show(playerRef, worn, settings.getHudShow() == HudSettings.HudShow.CHANGES);
     }
 
-    private void show(PlayerRef playerRef, WornJewelry worn) {
+    /**
+     * @param onlyChanging show only the rows of pieces that are changing: a spell cooling
+     *                     down or the charge refilling (Mark, Nov 20)
+     */
+    private void show(PlayerRef playerRef, WornJewelry worn, boolean onlyChanging) {
         UICommandBuilder builder = new UICommandBuilder();
         StringBuilder signature = new StringBuilder();
         for (int i = 1; i <= ROWS; i++) {
-            boolean visible = i <= worn.pieces().size();
+            boolean visible = i <= worn.pieces().size()
+                    && (!onlyChanging || changing(playerRef, worn, i - 1));
             builder.set("#JewelRow" + i + ".Visible", visible);
             if (!visible) {
                 signature.append(i).append("-|");
@@ -197,6 +210,11 @@ public class JewelryHud extends CustomUIHud {
             if (cooldownBars) {
                 bars(builder, i, playerRef, slot, state, spellSignature);
             }
+            if (state != null && state.isPaused()) {
+                // paused from the Treasures Case (v1.3)
+                spells = Lang.of("hud.paused");
+                spellSignature.append("paused");
+            }
             builder.set("#JewelName" + i + ".TextSpans", Jewelry.name(piece));
             builder.set("#JewelCharge" + i + ".TextSpans", charge);
             builder.set("#JewelBar" + i + ".Value", share);
@@ -208,6 +226,29 @@ public class JewelryHud extends CustomUIHud {
         }
         lastSignature = signature.toString();
         update(false, builder);
+    }
+
+    /**
+     * @return true if this worn piece is changing: a spell cooling down, or its charge below
+     * full and refilling
+     */
+    private static boolean changing(PlayerRef playerRef, WornJewelry worn, int index) {
+        ItemStack piece = worn.pieces().get(index);
+        JewelryState state = Jewelry.state(piece);
+        if (state == null) {
+            return false;
+        }
+        JewelryStats stats = Jewelry.stats(piece);
+        boolean unlimited = stats.definition() != null && stats.definition().isUnlimited();
+        if (!unlimited && state.getMana() < stats.maxMana() - 1e-6) {
+            return true;
+        }
+        for (String id : state.getSpells()) {
+            if (SpellEngine.cooldownLeft(playerRef.getUuid(), worn.pieceSlots().get(index), id) > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -244,7 +285,7 @@ public class JewelryHud extends CustomUIHud {
      */
     private static void bars(UICommandBuilder builder, int row, PlayerRef playerRef, short slot,
                              JewelryState state, StringBuilder signature) {
-        String[] spells = state == null ? new String[0] : state.getSpells();
+        String[] spells = state == null || state.isPaused() ? new String[0] : state.getSpells();
         for (int b = 1; b <= BARS; b++) {
             boolean visible = b <= spells.length;
             builder.set("#JewelCdBox" + row + b + ".Visible", visible);

@@ -40,6 +40,7 @@ public class MagicTreasuresCommand extends AbstractCommandCollection {
         this.addSubCommand(new GiveCommand());
         this.addSubCommand(new InfoCommand());
         this.addSubCommand(new WornCommand());
+        this.addSubCommand(new CaseCommand());
         this.addSubCommand(new HitsCommand());
         this.addSubCommand(new CuttingCommand());
         this.addSubCommand(new SetCuttingCommand());

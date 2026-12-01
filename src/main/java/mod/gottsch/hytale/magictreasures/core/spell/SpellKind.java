@@ -34,7 +34,8 @@ import javax.annotation.Nullable;
  *     <li>{@link Trigger#HURT}: when the wearer takes damage of one of the spell's
  *     {@code Element}s. A Ward (Stoneskin is a Ward of Physical and Projectile) starts its
  *     resistance, so the first hit isn't warded; Thorns hands part of a melee hit back to the
- *     attacker; a Barrier starts when the hit leaves the wearer low on health.</li>
+ *     attacker; a Barrier starts when the hit leaves the wearer low on health; a Hex curses
+ *     whoever hit them.</li>
  *     <li>{@link Trigger#BLOCK}: when the wearer blocks a hit by an entity, with a shield or
  *     a weapon's guard ({@link GuardSystem}). A Guard stuns a melee attacker.</li>
  * </ul>
@@ -85,7 +86,37 @@ public enum SpellKind {
      * stamina each block costs; a blocked melee hit stuns the attacker ({@code EntityEffect})
      * for its {@code Duration}, once per cooldown (v1.3, {@link GuardSystem}).
      */
-    GUARD(Trigger.BLOCK);
+    GUARD(Trigger.BLOCK),
+    /**
+     * Curses whoever hit the wearer with the spell's {@code EntityEffect} for its
+     * {@code Duration}: they deal less damage and move slower (Evil Eye, v1.3). Only a hit
+     * from an entity, and not one already cursed.
+     */
+    HEX(Trigger.HURT),
+    /**
+     * When the wearer is slowed, rooted, frozen or stunned, clears it and starts the spell's
+     * {@code EntityEffect}, a burst of speed, for its {@code Duration}, with the game's own
+     * slow and freeze immunities for as long (Break Free, v1.3). Tried once a second.
+     */
+    BREAK_FREE(Trigger.TICK),
+    /**
+     * Heals the spell's {@code Effect} while the wearer is hurt and stands in bright light,
+     * {@link SpellEngine#BRIGHT_LIGHT} or more: the open by day, or by a strong lamp. Cat
+     * Sight's day-side twin (Sunmend, v1.3).
+     */
+    SUNMEND(Trigger.TICK),
+    /**
+     * Takes the spell's {@code Effect} share off a fall's damage, as the fall lands, while the
+     * piece has the charge for a cast and is off cooldown; the cast that follows spends it
+     * (Featherfall, v1.3). Its {@code Element} is {@code Fall}.
+     */
+    FEATHERFALL(Trigger.HURT),
+    /**
+     * Takes the spell's {@code Effect} in seconds off every running cooldown of the wearer's
+     * other spells, each time it casts; it casts only while one of them is cooling down
+     * (Haste, v1.3).
+     */
+    HASTE(Trigger.TICK);
 
     public enum Trigger {
         TICK, HIT, HURT, BLOCK

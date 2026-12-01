@@ -21,6 +21,7 @@ import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import mod.gottsch.hytale.magictreasures.core.cutting.GemCut;
 import mod.gottsch.hytale.magictreasures.core.element.ElementProperty;
 import mod.gottsch.hytale.magictreasures.core.element.ElementRolling;
+import mod.gottsch.hytale.magictreasures.core.element.ElementWear;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.item.config.metadata.ItemDisplayMetadata;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -185,6 +186,11 @@ public final class Jewelry {
         } else {
             line(parts, "charge", String.format("%.0f / %.0f", state.getMana(), stats.maxMana()), MANA);
         }
+        if (definition.getSoulCharge() > 0) {
+            // fed by kills, not time (the Caged Soul, v1.3)
+            line(parts, "refills", Lang.of("tooltip.perKill")
+                    .param("charge", SpellTooltip.number(definition.getSoulCharge())), MANA);
+        }
         if (definition.isUnbreakable()) {
             line(parts, "uses", Lang.of("tooltip.unbreakable"), VALUE);
         } else {
@@ -198,6 +204,10 @@ public final class Jewelry {
         }
         line(parts, "spellLevel", Lang.of("tooltip.upTo").param("level", stats.maxLevel()), VALUE);
         line(parts, "runeSockets", state.getRunes().length + " / " + stats.sockets(), VALUE);
+        if (definition.getRuneBoost() != 1) {
+            line(parts, "runeBoost", Lang.of("tooltip.runeBoostValue")
+                    .param("percent", Math.round((definition.getRuneBoost() - 1) * 100)), GOOD);
+        }
         if (state.getSpells().length == 0) {
             line(parts, "spells", Lang.of("tooltip.none"), VALUE);
         } else {
@@ -230,6 +240,10 @@ public final class Jewelry {
                 parts.add(Message.raw("\n"));
             }
         }
+        if (state.isPaused()) {
+            parts.add(Lang.of("tooltip.paused").color(BAD));
+            parts.add(Message.raw("\n"));
+        }
         for (String curse : definition.getCurses()) {
             parts.add(curseText(curse).color(BAD));
             parts.add(Message.raw("\n"));
@@ -237,6 +251,91 @@ public final class Jewelry {
         // drop the trailing newline
         parts.removeLast();
         return Message.empty().insertAll(parts);
+    }
+
+    /**
+     * What the worn pieces add up to, for the Treasures Case page's right column (v1.3, Nov 19):
+     * every worn spell with what it does (a paused piece's marked), the socketed runes, and the
+     * elemental properties summed across all the pieces, as {@code ElementWear} sums them in
+     * play, with a note where a total is past its cap. As lines, so the page can indent the
+     * entries under their titles and keep a wrapped entry indented (Mark, Nov 20).
+     */
+    public static List<SummaryLine> wornSummary(List<ItemStack> pieces) {
+        if (pieces.isEmpty()) {
+            return List.of(new SummaryLine(Lang.of("summary.nothing").color(LABEL), false));
+        }
+        List<Message> spells = new ArrayList<>();
+        List<Message> runes = new ArrayList<>();
+        List<ElementProperty> properties = new ArrayList<>();
+        for (ItemStack piece : pieces) {
+            JewelryStats stats = stats(piece);
+            JewelryState state = state(piece);
+            if (!stats.known() || state == null) {
+                continue;
+            }
+            properties.addAll(ElementRolling.decode(state));
+            Message paused = state.isPaused()
+                    ? Message.join(Message.raw(" "), Lang.of("summary.paused")).color(BAD) : null;
+            GemCut cut = GemCut.byName(state.getCut());
+            for (String id : state.getSpells()) {
+                SpellTooltip spell = SpellTooltip.of(id, stats, cut);
+                List<Message> line = new ArrayList<>();
+                line.add(spell == null ? Message.raw(id).color(VALUE) : spell.name().color(VALUE));
+                if (spell != null && spell.summary() != null) {
+                    line.add(Message.raw(": ").color(VALUE));
+                    line.add(spell.summary().color(GOOD));
+                }
+                if (paused != null) {
+                    line.add(paused);
+                }
+                spells.add(Message.empty().insertAll(line));
+            }
+            for (String rune : state.getRunes()) {
+                runes.add(paused == null ? Message.translation("server.items." + rune + ".name").color(VALUE)
+                        : Message.join(Message.translation("server.items." + rune + ".name").color(VALUE), paused));
+            }
+        }
+        List<SummaryLine> parts = new ArrayList<>();
+        section(parts, "tooltip.spells", spells);
+        if (!runes.isEmpty()) {
+            section(parts, "tooltip.runes", runes);
+        }
+        List<Message> elements = new ArrayList<>();
+        for (List<ElementProperty> group : forTooltip(properties)) {
+            ElementProperty total = total(group);
+            Message line = total.describe().color(total.good() ? GOOD : BAD);
+            double cap = total.kind() == ElementProperty.Kind.RESISTANCE ? ElementWear.RESISTANCE_CAP
+                    : total.kind() == ElementProperty.Kind.CRIT ? ElementWear.CRIT_CAP : 0;
+            if (cap > 0 && Math.abs(total.value()) > cap + 1e-9) {
+                line = Message.join(line, Message.raw(" "),
+                        Lang.of("summary.capped").param("cap", Math.round(cap * 100)).color(LABEL));
+            }
+            elements.add(line);
+        }
+        section(parts, "summary.elements", elements);
+        return parts;
+    }
+
+    /**
+     * A titled list for {@link #wornSummary}: the title, then its entries; "none" if it has
+     * none.
+     */
+    private static void section(List<SummaryLine> parts, String title, List<Message> lines) {
+        parts.add(new SummaryLine(Lang.of(title).bold(true).color(LABEL), true));
+        if (lines.isEmpty()) {
+            lines = List.of(Lang.of("tooltip.none").color(VALUE));
+        }
+        for (Message line : lines) {
+            parts.add(new SummaryLine(line, false));
+        }
+    }
+
+    /**
+     * One line of {@link #wornSummary}: a section's title, or an entry under it.
+     *
+     * @author Mark Gottschling on 11/20/2026
+     */
+    public record SummaryLine(Message text, boolean title) {
     }
 
     /**

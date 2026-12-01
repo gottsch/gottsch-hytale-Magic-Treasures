@@ -20,15 +20,21 @@ package mod.gottsch.hytale.magictreasures.core.wear;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.protocol.ItemArmorSlot;
 import com.hypixel.hytale.protocol.PlayerSkin;
+import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.hypixel.hytale.server.core.asset.type.item.config.ItemArmor;
 import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAttachment;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerSkinComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import mod.gottsch.hytale.magictreasures.core.element.ElementWear;
+import mod.gottsch.hytale.magictreasures.core.hud.HudSettings;
 import mod.gottsch.hytale.magictreasures.core.spell.GuardSystem;
 import mod.gottsch.hytale.magictreasures.core.jewelry.Jewelry;
 import mod.gottsch.hytale.magictreasures.core.jewelry.asset.JewelryDefinition;
@@ -57,6 +63,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Rings, necklaces and bracers are visible (art Nov 10), in the colours of their item
  * textures. Rings sit on a finger (the first worn ring right, the second left), mostly inside
  * gloves; a bracer sits on the left wrist.
+ * <p>
+ * A bracer isn't shown while hand armor is worn (v1.3): gauntlet cuffs reach up the forearm
+ * at their own widths and cut through it. Rings stay, inside the glove.
  *
  * @author Mark Gottschling on 11/09/2026
  */
@@ -85,9 +94,10 @@ public final class JewelryWear {
     public static final Set<String> ART_MATERIALS = Set.of("Copper", "Silver", "Gold");
     /**
      * Metals with worn-ring art only (Nov 13: Bone, for the Vampire Lich's Ring; no Bone
-     * necklace or bracer art yet).
+     * necklace or bracer art yet. v1.3: Rime, the ice of Rimeshard, whose worn texture is in
+     * {@link #NAMED_WORN_TEXTURE}).
      */
-    public static final Set<String> RING_ONLY_MATERIALS = Set.of("Bone");
+    public static final Set<String> RING_ONLY_MATERIALS = Set.of("Bone", "Rime");
     /**
      * Metals with textures for a few gems only (v1.2): iron has Ring_Iron.png and
      * Ring_Iron_Ruby.png, for Thornguard (tools/make_thornguard_art.py). "" is no gem.
@@ -101,14 +111,26 @@ public final class JewelryWear {
     public static final Map<String, String> NAMED_WORN = Map.of(
             "MT_Bracer_Thornguard", "Cosmetics/MagicTreasures/Bracer_Worn_Thornguard.blockymodel",
             "MT_Bracer_Guardian", "Cosmetics/MagicTreasures/Bracer_Worn_Guardian.blockymodel",
-            "MT_Necklace_Last_Stand", "Cosmetics/MagicTreasures/Necklace_Worn_Last_Stand.blockymodel");
+            "MT_Necklace_Last_Stand", "Cosmetics/MagicTreasures/Necklace_Worn_Last_Stand.blockymodel",
+            // v1.3: the Evil Eye's frame (tools/make_evil_eye_art.py), the Broken Shackle's chain
+            // (tools/make_shackle_art.py)
+            "MT_Necklace_Evil_Eye", "Cosmetics/MagicTreasures/Necklace_Worn_Evil_Eye.blockymodel",
+            "MT_Bracer_Broken_Shackle", "Cosmetics/MagicTreasures/Bracer_Worn_Broken_Shackle.blockymodel");
     /**
      * Named pieces worn with a texture of their own, by item id (v1.2): Starfall's ring texture
      * holds its blue enamel band at the worn ring's texels (tools/make_starfall_art.py). The
      * client accepts it because the item uses the same texture.
      */
     public static final Map<String, String> NAMED_WORN_TEXTURE = Map.of(
-            "MT_Ring_Starfall", "Items/MagicTreasures/Rings/Ring_Starfall.png");
+            "MT_Ring_Starfall", "Items/MagicTreasures/Rings/Ring_Starfall.png",
+            // v1.3: the Evil Eye's blackened iron frame and its pupil
+            "MT_Necklace_Evil_Eye", "Items/MagicTreasures/Rings/Ring_Evil_Eye.png",
+            // v1.3: Heartwood's green band (tools/make_named_rings_art.py)
+            "MT_Ring_Heartwood", "Items/MagicTreasures/Rings/Ring_Heartwood.png",
+            // v1.3: the Dragonscale Bracer's scaled cuff (tools/make_named_pieces_art.py)
+            "MT_Bracer_Dragonscale", "Items/MagicTreasures/Rings/Ring_Dragonscale.png",
+            // v1.3: Rimeshard's ice, the item's own texture
+            "MT_Ring_Frost_Crystal", "Items/MagicTreasures/Rings/Ring_Frost_Crystal.png");
     /** What each online player wears, and the visible pieces last sent (null: the look was never changed). */
     private static final Map<UUID, Worn> WORN = new ConcurrentHashMap<>();
 
@@ -142,10 +164,16 @@ public final class JewelryWear {
         List<ModelAttachment> visible = new ArrayList<>();
         List<String> visibleIds = new ArrayList<>();
         int rings = 0;
-        for (ItemStack piece : jewelry.pieces()) {
+        boolean handArmor = wearsHandArmor(ref, accessor);
+        // the player hid their worn jewelry from the Treasures Case (v1.3): it works, unseen
+        boolean hidden = HudSettings.of(ref, accessor).isHideWorn();
+        for (ItemStack piece : hidden ? List.<ItemStack>of() : jewelry.pieces()) {
             // the first ring goes on the right hand, the second on the left
             JewelryDefinition definition = Jewelry.definition(piece);
             boolean ring = definition != null && "Ring".equalsIgnoreCase(definition.getType());
+            if (handArmor && definition != null && "Bracer".equalsIgnoreCase(definition.getType())) {
+                continue;
+            }
             List<ModelAttachment> attachments = wornModels(piece, ring ? rings++ : 0);
             if (!attachments.isEmpty()) {
                 visible.addAll(attachments);
@@ -185,6 +213,29 @@ public final class JewelryWear {
     public static void onLeave(UUID uuid) {
         WORN.remove(uuid);
         ElementWear.onLeave(uuid);
+    }
+
+    /**
+     * @return whether the player wears armor in the hands slot (gauntlets, gloves)
+     */
+    private static boolean wearsHandArmor(Ref<EntityStore> ref, ComponentAccessor<EntityStore> accessor) {
+        InventoryComponent.Armor armor = accessor.getComponent(ref, InventoryComponent.Armor.getComponentType());
+        if (armor == null) {
+            return false;
+        }
+        ItemContainer container = armor.getInventory();
+        for (short slot = 0; slot < container.getCapacity(); slot++) {
+            ItemStack stack = container.getItemStack(slot);
+            if (stack == null || stack.isEmpty()) {
+                continue;
+            }
+            Item item = stack.getItem();
+            ItemArmor itemArmor = item == null ? null : item.getArmor();
+            if (itemArmor != null && itemArmor.getArmorSlot() == ItemArmorSlot.Hands) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean sendLook(Ref<EntityStore> ref, ComponentAccessor<EntityStore> accessor,
@@ -227,7 +278,8 @@ public final class JewelryWear {
             // the starter art has Regular and Great; other styles use Great's for now
             String style = "Regular".equalsIgnoreCase(definition.getStyle()) ? "Regular" : "Great";
             String gem = definition.getGem();
-            String texture = ITEM_TEXTURES + metal + (gem == null ? "" : "_" + gem) + ".png";
+            String texture = NAMED_WORN_TEXTURE.getOrDefault(piece.getItemId(),
+                    ITEM_TEXTURES + metal + (gem == null ? "" : "_" + gem) + ".png");
             String model = NAMED_WORN.getOrDefault(piece.getItemId(),
                     (necklace ? NECKLACE_WORN : BRACER_WORN) + style + (gem == null ? "" : "_Set") + ".blockymodel");
             return List.of(new ModelAttachment(model, texture, null, null, 1.0));

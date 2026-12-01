@@ -55,6 +55,8 @@ import java.util.Arrays;
  *     ranged hit while the spell's effect runs (Nov 11).</li>
  *     <li>{@code OnHitChance}: the chance per hit of giving {@code OnHit}, 0 to 1 (default 1,
  *     every hit). Stun and Root use a low chance, so a mob isn't held for good (Nov 12).</li>
+ *     <li>{@code Clears}: entity effects a Ward takes off the wearer when it casts, comma
+ *     separated ({@code "Burn, Lava_Burn"}: Dragonscale puts out burning, v1.3).</li>
  *     <li>{@code Pulse}, {@code MaxTargets}, {@code Radius}: a Drain aura takes {@code Effect}
  *     health from up to {@code MaxTargets} hostile mobs within {@code Radius} blocks, every
  *     {@code Pulse} seconds while it lasts (Nov 13).</li>
@@ -82,6 +84,7 @@ public class Spell implements JsonAssetWithMap<String, DefaultAssetMap<String, S
             .append(new KeyedCodec<>("Pulse", Codec.DOUBLE), (a, v) -> a.pulse = v, a -> a.pulse).add()
             .append(new KeyedCodec<>("MaxTargets", Codec.INTEGER), (a, v) -> a.maxTargets = v, a -> a.maxTargets).add()
             .append(new KeyedCodec<>("Radius", Codec.DOUBLE), (a, v) -> a.radius = v, a -> a.radius).add()
+            .append(new KeyedCodec<>("Clears", Codec.STRING), (a, v) -> a.clears = v, a -> a.clears).add()
             .build();
 
     private static AssetStore<String, Spell, DefaultAssetMap<String, Spell>> assetStore;
@@ -102,6 +105,7 @@ public class Spell implements JsonAssetWithMap<String, DefaultAssetMap<String, S
     protected double pulse = 3;
     protected int maxTargets = 1;
     protected double radius = 0;
+    protected String clears;
 
     protected Spell() {
     }
@@ -198,6 +202,14 @@ public class Spell implements JsonAssetWithMap<String, DefaultAssetMap<String, S
         return Arrays.stream(element.split(",")).map(String::trim).filter(e -> !e.isEmpty()).toList();
     }
 
+    /** @return the entity effects a Ward takes off the wearer when it casts */
+    public List<String> getClears() {
+        if (clears == null || clears.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(clears.split(",")).map(String::trim).filter(e -> !e.isEmpty()).toList();
+    }
+
     /** @return the chance per hit of giving {@link #getOnHit()}, 0 to 1 */
     public double getOnHitChance() {
         return onHitChance;
@@ -240,6 +252,7 @@ public class Spell implements JsonAssetWithMap<String, DefaultAssetMap<String, S
         copy.pulse = pulse;
         copy.maxTargets = maxTargets;
         copy.radius = radius;
+        copy.clears = clears;
         return copy;
     }
 

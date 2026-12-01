@@ -6,7 +6,7 @@
     ".*Chest.*"
   ],
   "Priority": 10,
-  "Chance": 0.25,
+  "Chance": 0.1,
   "MinRolls": 1,
   "MaxRolls": 1,
   "Entries": [

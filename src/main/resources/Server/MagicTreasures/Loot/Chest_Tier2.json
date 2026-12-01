@@ -3,12 +3,13 @@
   "Match": [
     ".*_Tier2",
     "Zone2_.*",
-    "Coffer_.*"
+    "Coffer_.*",
+    "Zone1_.*_Tier[3-5]"
   ],
   "Priority": 20,
-  "Chance": 0.35,
+  "Chance": 0.18,
   "MinRolls": 1,
-  "MaxRolls": 2,
+  "MaxRolls": 1,
   "Entries": [
     {
       "Items": [

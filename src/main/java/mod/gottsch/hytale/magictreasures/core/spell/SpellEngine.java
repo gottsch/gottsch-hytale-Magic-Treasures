@@ -24,6 +24,7 @@ import com.hypixel.hytale.protocol.ColorLight;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
+import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.DynamicLight;
@@ -93,6 +94,15 @@ public final class SpellEngine {
      * daylight). Dusk passes it; a torch-lit room doesn't.
      */
     public static final int DARK_LIGHT = 7;
+    /** The light Sunmend heals in, or more: the open by day, or beside a strong lamp (v1.3). */
+    public static final int BRIGHT_LIGHT = 12;
+    /** The most Featherfall takes off a fall (v1.3). */
+    public static final double MAX_FALL_CUT = 0.9;
+    /**
+     * Per player: the share their worn Featherfall takes off a fall now, re-read every tick
+     * (the best piece off cooldown with the charge), for {@code ElementDamageSystem}.
+     */
+    private static final Map<UUID, Double> FALL_CUT = new ConcurrentHashMap<>();
 
     /** Per player: when each piece's spell is ready again, keyed {@code slot:spellId}, in epoch ms. */
     private static final Map<UUID, Map<String, Long>> COOLDOWNS = new ConcurrentHashMap<>();
@@ -115,6 +125,19 @@ public final class SpellEngine {
      * so the curse weakens but never leaves the wearer overdrawn (Mark, Nov 18).
      */
     public static final double WEARINESS_STAMINA = 2;
+
+    /**
+     * What the Evil Eye's curse does, for the tooltip: the share less damage the cursed deal
+     * and the share slower they move. They must match {@code MT_Spell_Evil_Eye.json}.
+     */
+    public static final double HEX_WEAKEN = 0.25;
+    public static final double HEX_SLOW = 0.3;
+
+    /**
+     * The game's immunities Break Free gives for its duration, so a frost slow or freeze isn't
+     * put straight back on (their effects check for them in {@code ApplyConditions}).
+     */
+    private static final String[] BREAK_FREE_IMMUNITIES = {"Immunity_Slow", "Immunity_Freeze"};
 
     /** A Guard stuns only an attacker this close, in blocks: a melee hit, not a shot. */
     public static final double GUARD_REACH = 4.5;
@@ -144,6 +167,7 @@ public final class SpellEngine {
         WornJewelry worn = WornJewelry.of(ref, store);
         cast(SpellKind.Trigger.TICK, uuid, ref, store, worn, 0, null, null);
         long now = System.currentTimeMillis();
+        updateFallCut(uuid, WornJewelry.of(ref, store), now);
         Refill.inventory(uuid, ref, store, now);
         if (worn.pieces().isEmpty()) {
             JewelryHud.refresh(playerRef, ref, store, worn);
@@ -326,6 +350,99 @@ public final class SpellEngine {
         LIT.remove(uuid);
         Refill.onLeave(uuid);
         GuardSystem.onLeave(uuid);
+        FALL_CUT.remove(uuid);
+    }
+
+    /**
+     * @return the share the player's worn Featherfall takes off a fall's damage now, 0 if none
+     */
+    public static double fallCut(UUID uuid) {
+        return FALL_CUT.getOrDefault(uuid, 0.0);
+    }
+
+    /**
+     * Re-reads {@link #fallCut}: the best Featherfall among the worn pieces that are off
+     * cooldown for it and have the charge, within {@link #MAX_FALL_CUT}.
+     */
+    private static void updateFallCut(UUID uuid, WornJewelry worn, long now) {
+        Map<String, Long> cooldowns = COOLDOWNS.getOrDefault(uuid, Map.of());
+        double best = 0;
+        for (int i = 0; i < worn.pieces().size(); i++) {
+            ItemStack piece = worn.pieces().get(i);
+            JewelryStats stats = Jewelry.stats(piece);
+            JewelryState state = Jewelry.state(piece);
+            if (!stats.known() || state == null || state.isPaused()) {
+                continue;
+            }
+            JewelryDefinition definition = stats.definition();
+            for (String spellId : state.getSpells()) {
+                Spell spell = Spell.get(spellId);
+                if (spell == null || spell.getKind() != SpellKind.FEATHERFALL
+                        || cooldowns.getOrDefault(worn.pieceSlots().get(i) + ":" + spellId, 0L) > now) {
+                    continue;
+                }
+                spell = spell.withOverrides(definition.getSpellOverrides());
+                double cost = definition.isUnlimited() ? 0 : spell.getCost() * stats.factors().getCost();
+                if (state.getMana() >= cost) {
+                    best = Math.max(best, spell.getEffect() * stats.factors().getEffect());
+                }
+            }
+        }
+        if (best > 0) {
+            FALL_CUT.put(uuid, Math.min(MAX_FALL_CUT, best));
+        } else {
+            FALL_CUT.remove(uuid);
+        }
+    }
+
+    /**
+     * Haste: takes {@code seconds} off every running cooldown of the wearer's spells but the
+     * Hastes, so they come round sooner.
+     *
+     * @return true if one was running, so the cast costs its charge
+     */
+    private static boolean haste(UUID uuid, double seconds) {
+        Map<String, Long> cooldowns = COOLDOWNS.get(uuid);
+        if (cooldowns == null || seconds <= 0) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        long cut = Math.round(seconds * 1000);
+        boolean any = false;
+        for (Map.Entry<String, Long> entry : cooldowns.entrySet()) {
+            String key = entry.getKey();
+            Spell other = Spell.get(key.substring(key.indexOf(':') + 1));
+            if (entry.getValue() <= now || other == null || other.getKind() == SpellKind.HASTE) {
+                continue;
+            }
+            entry.setValue(Math.max(now, entry.getValue() - cut));
+            any = true;
+        }
+        return any;
+    }
+
+    /**
+     * Takes a Ward's {@code Clears} effects off the wearer (Dragonscale puts out burning).
+     */
+    private static void clear(Spell spell, Ref<EntityStore> ref, Store<EntityStore> store) {
+        EffectControllerComponent effects = store.getComponent(ref, EffectControllerComponent.getComponentType());
+        if (effects == null) {
+            return;
+        }
+        ActiveEntityEffect[] actives = effects.getAllActiveEntityEffects();
+        if (actives == null || spell.getClears().isEmpty()) {
+            return;
+        }
+        java.util.List<Integer> clearing = new java.util.ArrayList<>();
+        for (ActiveEntityEffect active : actives) {
+            EntityEffect effect = EntityEffect.getAssetMap().getAsset(active.getEntityEffectIndex());
+            if (effect != null && spell.getClears().contains(effect.getId())) {
+                clearing.add(active.getEntityEffectIndex());
+            }
+        }
+        for (int index : clearing) {
+            effects.removeEffect(ref, index, store);
+        }
     }
 
     /**
@@ -346,7 +463,8 @@ public final class SpellEngine {
             short slot = worn.pieceSlots().get(i);
             JewelryStats stats = Jewelry.stats(piece);
             JewelryState state = Jewelry.state(piece);
-            if (!stats.known() || state == null || state.getSpells().length == 0) {
+            // a piece paused from the Treasures Case casts nothing (v1.3)
+            if (!stats.known() || state == null || state.isPaused() || state.getSpells().length == 0) {
                 continue;
             }
             state = state.copy();
@@ -371,7 +489,7 @@ public final class SpellEngine {
                 if (state.getMana() < cost) {
                     continue;
                 }
-                if (!run(spell, factors, uuid, ref, store, damage, victim)) {
+                if (!tryRun(spell, factors, uuid, ref, store, damage, victim)) {
                     continue;
                 }
                 Refill.spent(state, stats, state.getMana(), now);
@@ -446,10 +564,23 @@ public final class SpellEngine {
                         .put(spell.getId(), spell.getEffect() * factors.getEffect());
                 yield true;
             }
-            case SPEED, STRENGTH, WARD -> buff(spell, factors, ref, store) != null;
+            case SPEED, STRENGTH -> buff(spell, factors, ref, store) != null;
+            case WARD -> {
+                if (buff(spell, factors, ref, store) == null) {
+                    yield false;
+                }
+                clear(spell, ref, store);
+                yield true;
+            }
+            case SUNMEND -> bright(ref, store) && heal(ref, store, spell.getEffect() * factors.getEffect());
+            // the fall was already cut as it landed (ElementDamageSystem); the cast spends it
+            case FEATHERFALL -> true;
+            case HASTE -> haste(uuid, spell.getEffect() * factors.getEffect());
             case THORNS -> thorns(spell, factors, ref, damage, victim);
             case BARRIER -> barrier(spell, factors, ref, store);
             case GUARD -> guard(spell, factors, ref, store, victim);
+            case HEX -> hex(spell, factors, victim);
+            case BREAK_FREE -> breakFree(spell, factors, uuid, ref, store);
             case CAT_SIGHT -> {
                 // only in the dark: at night or underground, not in daylight (v1.2)
                 if (!dark(ref, store)) {
@@ -623,6 +754,25 @@ public final class SpellEngine {
     }
 
     /**
+     * @return true if the light where the player stands is at least {@link #BRIGHT_LIGHT}, read
+     * as {@link #dark} reads it (Sunmend, v1.3)
+     */
+    static boolean bright(Ref<EntityStore> ref, Store<EntityStore> store) {
+        TransformComponent transform = store.getComponent(ref, TransformComponent.getComponentType());
+        WorldTimeResource time = store.getResource(WorldTimeResource.getResourceType());
+        if (transform == null || time == null) {
+            return false;
+        }
+        World world = store.getExternalData().getWorld();
+        Vector3d position = transform.getPosition();
+        int x = (int) Math.floor(position.x());
+        int z = (int) Math.floor(position.z());
+        int feet = light(world, x, (int) Math.floor(position.y() + 0.2), z, time);
+        int head = light(world, x, (int) Math.floor(position.y() + 1.5), z, time);
+        return Math.max(feet, head) >= BRIGHT_LIGHT;
+    }
+
+    /**
      * @return what {@link #dark} reads where the player stands, for {@code /mt info} and the
      * log: each block's light, its sky light, the sun factor and its block light
      */
@@ -752,6 +902,128 @@ public final class SpellEngine {
         }
         float duration = (float) (spell.getDuration() * factors.getDuration());
         return effects.addEffect(attacker, effect, duration, OverlapBehavior.OVERWRITE, attackerStore);
+    }
+
+    /**
+     * The Evil Eye: starts the spell's effect, a curse that weakens and slows, on whoever hit
+     * the wearer, for its duration, unless they already have it (v1.3).
+     *
+     * @return true if it cursed the attacker
+     */
+    private static boolean hex(Spell spell, SpellFactors factors, @Nullable Ref<EntityStore> attacker) {
+        if (attacker == null || !attacker.isValid() || spell.getEntityEffect() == null) {
+            return false;
+        }
+        Store<EntityStore> attackerStore = attacker.getStore();
+        EntityStatMap stats = attackerStore.getComponent(attacker, EntityStatMap.getComponentType());
+        EntityStatValue health = stats == null ? null : stats.get(DefaultEntityStatTypes.getHealth());
+        if (health == null || health.get() <= health.getMin()) {
+            return false;
+        }
+        EntityEffect effect = EntityEffect.getAssetMap().getAsset(spell.getEntityEffect());
+        EffectControllerComponent effects = attackerStore.getComponent(attacker,
+                EffectControllerComponent.getComponentType());
+        if (effect == null || effects == null || effects.hasEffect(effect)) {
+            return false;
+        }
+        float duration = (float) (spell.getDuration() * factors.getDuration());
+        return effects.addEffect(attacker, effect, duration, OverlapBehavior.OVERWRITE, attackerStore);
+    }
+
+    /**
+     * {@link #run}, logging a spell that fails instead of letting it end the cast: a throw here
+     * skipped the player's other spells and the HUD refresh after it, every tick (Nov 20).
+     *
+     * @return true if the spell took effect
+     */
+    private static boolean tryRun(Spell spell, SpellFactors factors, UUID uuid, Ref<EntityStore> ref,
+                                  Store<EntityStore> store, float damage, @Nullable Ref<EntityStore> victim) {
+        try {
+            return run(spell, factors, uuid, ref, store, damage, victim);
+        } catch (RuntimeException e) {
+            LOGGER.atWarning().atMostEvery(1, java.util.concurrent.TimeUnit.MINUTES).withCause(e)
+                    .log("Spell %s failed for %s", spell.getId(), uuid);
+            return false;
+        }
+    }
+
+    /**
+     * Break Free: if the wearer is held by an effect that slows, roots, freezes or stuns them,
+     * removes every such effect, then starts the spell's burst of speed and the game's slow and
+     * freeze immunities for its duration (v1.3). The wearer's own ability wind-ups (a charged
+     * shot's root, a ground slam's lock) and potions aren't touched.
+     *
+     * @return true if it freed the wearer
+     */
+    private static boolean breakFree(Spell spell, SpellFactors factors, UUID uuid, Ref<EntityStore> ref,
+                                     Store<EntityStore> store) {
+        EffectControllerComponent effects = store.getComponent(ref, EffectControllerComponent.getComponentType());
+        if (effects == null) {
+            return false;
+        }
+        java.util.List<Integer> holding = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        // null, not empty, when the wearer has no effects (Nov 20: a crash every tick that
+        // stopped the HUD updating)
+        ActiveEntityEffect[] actives = effects.getAllActiveEntityEffects();
+        if (actives == null) {
+            return false;
+        }
+        for (ActiveEntityEffect active : actives) {
+            EntityEffect effect = EntityEffect.getAssetMap().getAsset(active.getEntityEffectIndex());
+            if (effect != null && holds(effect, active.isDebuff())) {
+                holding.add(active.getEntityEffectIndex());
+                names.add(effect.getId());
+            }
+        }
+        if (holding.isEmpty()) {
+            return false;
+        }
+        for (int index : holding) {
+            effects.removeEffect(ref, index, store);
+        }
+        float duration = (float) (spell.getDuration() * factors.getDuration());
+        for (String id : BREAK_FREE_IMMUNITIES) {
+            EntityEffect immunity = EntityEffect.getAssetMap().getAsset(id);
+            if (immunity != null) {
+                effects.addEffect(ref, immunity, duration, OverlapBehavior.OVERWRITE, store);
+            }
+        }
+        EntityEffect burst = spell.getEntityEffect() == null ? null
+                : EntityEffect.getAssetMap().getAsset(spell.getEntityEffect());
+        if (burst != null) {
+            effects.addEffect(ref, burst, duration, OverlapBehavior.OVERWRITE, store);
+        }
+        LOGGER.atFine().log("%s broke free of %s", uuid, names);
+        PlayerRef player = store.getComponent(ref, PlayerRef.getComponentType());
+        if (player != null && HitMeter.SHOW_HITS.contains(uuid)) {
+            player.sendMessage(Message.raw("  Break Free cleared " + names).color("#9fe0b0"));
+        }
+        return true;
+    }
+
+    /**
+     * @return true if the effect slows, roots, freezes or stuns whoever has it, and was put on
+     * them: a debuff, or not one of the game's self-cast ability locks ({@code Ability_*}),
+     * a potion or one of this mod's
+     */
+    static boolean holds(EntityEffect effect, boolean debuff) {
+        String id = effect.getId();
+        if (id == null || id.startsWith("MT_") || id.startsWith("Potion_")
+                || (!debuff && id.startsWith("Ability_"))) {
+            return false;
+        }
+        if (effect.getApplicationEffects() == null) {
+            return false;
+        }
+        com.hypixel.hytale.protocol.ApplicationEffects packet = effect.getApplicationEffects().toPacket();
+        if (packet.horizontalSpeedMultiplier < 0.99f) {
+            return true;
+        }
+        com.hypixel.hytale.protocol.MovementEffects movement = packet.movementEffects;
+        return movement != null && (movement.speedMultiplier < 0.99f || movement.disableForward
+                || movement.disableBackward || movement.disableLeft || movement.disableRight
+                || movement.disableJump);
     }
 
     /**

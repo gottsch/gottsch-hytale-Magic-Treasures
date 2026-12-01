@@ -23,7 +23,8 @@ TYPES = {
     "Bracer": ("Braçadeira", "f", "braçadeira"),
 }
 MATERIALS = {"Copper": "cobre", "Silver": "prata", "Gold": "ouro",
-             "Bone": "osso", "Iron": "ferro"}
+             "Bone": "osso", "Iron": "ferro",
+             "Rime": "geada"}
 # a style's word before the noun ("Grande Anel") or after it
 STYLES_BEFORE = {"Great": "Grande"}
 STYLES_AFTER = {"Lords": {"m": "Senhorial", "f": "Senhorial"}}
@@ -98,6 +99,12 @@ SPELLS = {
     "Vampiric Kiss": "Beijo Vampírico",
     "Vampiric Bite": "Mordida Vampírica",
     "Vampiric Embrace": "Abraço Vampírico",
+    "Evil Eye": "Mau-Olhado",
+    "Break Free": "Libertação",
+    "Sunmend": "Cura Solar",
+    "Featherfall": "Queda de Pena",
+    "Haste": "Pressa",
+    "Dragonscale": "Escama de Dragão",
 }
 
 NAMED = {
@@ -122,6 +129,36 @@ NAMED = {
         "Estrela Cadente",
         "Esmaltado com um pedaço do céu noturno. Quem o usa enxerga como "
         "as estrelas, e golpeia como uma estrela cadente."),
+    "MT_Necklace_Evil_Eye": (
+        "Amuleto do Mau-Olhado",
+        "O olho de uma bruxa, lapidado num rubi e cravado em ferro negro. Ele nunca se fecha, e quem te ataca sente que está sendo observado."),
+    "MT_Bracer_Broken_Shackle": (
+        "Grilhão Partido",
+        "É tudo o que resta das correntes de um prisioneiro. O que o prendia não conseguiu prendê-lo por muito tempo."),
+    "MT_Ring_Caged_Soul": (
+        "Alma Enjaulada",
+        "Um fiapo de alma, preso atrás de barras de prata. Só desperta quando algo morre por perto, e está sempre faminto."),
+    "MT_Ring_Heartwood": (
+        "Cerne",
+        "Cultivado, não forjado: um aro de verde vivo com um broto de esmeralda no coração. Cura quem o usa e endurece sua pele como casca antiga."),
+    "MT_Ring_Dragon_Claw": (
+        "Garra do Dragão",
+        "Garras de ferro negro, forjadas como a pata de um dragão, agarrando um rubi cor de brasa. O fogo que ela guarda queima seus inimigos, nunca você."),
+    "MT_Ring_Frost_Crystal": (
+        "Lasca de Geada",
+        "Lascas de geada que nunca derretem, crescidas em volta de um aro do mesmo gelo. Cada golpe é de um frio cortante, e cada um a trinca um pouco mais."),
+    "MT_Ring_Signet": (
+        "Sinete do Guardião das Runas",
+        "O selo de uma ordem de escribas de runas, com um diamante no centro. Não lança nada por conta própria, mas as runas cravadas nele respondem mais alto."),
+    "MT_Ring_Sunstone": (
+        "Pedra-do-Sol",
+        "Um topázio que bebeu a luz do meio-dia por cem verões, cercado de raios dourados. Fique ao sol e ele te devolve essa luz."),
+    "MT_Bracer_Dragonscale": (
+        "Braçadeira de Escamas de Dragão",
+        "Escamas trocadas por um dragão vermelho, rebitadas em ouro em volta de um rubi como uma brasa. O fogo não encontra apoio em quem as usa."),
+    "MT_Necklace_Feather_Charm": (
+        "Amuleto de Pena",
+        "Uma pena de grifo presa em fio de prata. Quem o usa desce tão suave quanto ela descia."),
 }
 
 KIT_NAME = "Kit de Lapidação"

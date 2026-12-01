@@ -47,10 +47,10 @@ Usage (from the repo root):
 """
 import argparse
 import json
-import shutil
 from pathlib import Path
 
 import lang_pt_br
+import lang_es_es
 
 ROOT = Path(__file__).resolve().parent.parent
 SERVER = ROOT / "src" / "main" / "resources" / "Server"
@@ -62,12 +62,15 @@ GEMS_OUT = SERVER / "Item" / "Items" / "MagicTreasures" / "Gems"
 LANG = SERVER / "Languages" / "en-US" / "server.lang"
 # Brazilian Portuguese (v1.2): the same block, from lang_pt_br.py
 LANG_PT = SERVER / "Languages" / "pt-BR" / "server.lang"
+# Spanish (v1.3): the same block, from lang_es_es.py
+LANG_ES = SERVER / "Languages" / "es-ES" / "server.lang"
 NAMED = Path(__file__).resolve().parent / "named_pieces.json"
 # a named piece's fields copied into its jewelry definition as they are
 # (Material, Style and Gem replace the base's: the Vampire Lich's Ring is
 # Bone, with no full Bone set, Nov 13)
 NAMED_FIELDS = ["Material", "Style", "Gem", "Name", "Cut", "Spells",
-                "SpellOverrides", "Unlimited", "Unbreakable", "Curses"]
+                "SpellOverrides", "Unlimited", "Unbreakable", "Curses",
+                "SoulCharge", "RuneBoost"]
 # a named piece's own art, replacing the base item's
 NAMED_ITEM_FIELDS = ["Model", "Texture", "Icon"]
 
@@ -222,9 +225,31 @@ def description(jewelry_type, material_id, gem_id):
     return text + "."
 
 
+# every file this run writes, so files no longer generated can be removed
+# at the end (prune). Nothing is deleted up front and an unchanged file
+# isn't rewritten (Nov 19): a dev server whose mods folder links to
+# src/main/resources reloads assets live, and deleting the folders made it
+# drop every jewelry item until it restarted.
+WRITTEN = set()
+
+
+def write_if_changed(path, text):
+    WRITTEN.add(path.resolve())
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
 def write_json(path, data):
-    path.write_text(json.dumps(data, indent=2) + "\n",
-                    encoding="utf-8", newline="\n")
+    write_if_changed(path, json.dumps(data, indent=2) + "\n")
+
+
+def prune(folders):
+    """Removes the .json files in these folders this run didn't write."""
+    for folder in folders:
+        for path in folder.glob("*.json"):
+            if path.resolve() not in WRITTEN:
+                path.unlink()
 
 
 def write_lang(entries, path=LANG):
@@ -239,8 +264,7 @@ def write_lang(entries, path=LANG):
         before, after = text, ""
     before = before.rstrip("\n") + "\n\n" if before.strip() else ""
     block = "\n".join([BEGIN, *entries, END])
-    path.write_text(before + block + "\n" + after.lstrip("\n"),
-                    encoding="utf-8", newline="\n")
+    write_if_changed(path, before + block + "\n" + after.lstrip("\n"))
 
 
 def main():
@@ -259,9 +283,7 @@ def main():
     style_ids = list(styles) if args.all else STARTER_STYLES
 
     for folder in (ITEMS_OUT, DEFS_OUT, SCROLLS_OUT, GEMS_OUT):
-        if folder.exists():
-            shutil.rmtree(folder)
-        folder.mkdir(parents=True)
+        folder.mkdir(parents=True, exist_ok=True)
 
     lang = []
     pieces = []
@@ -358,6 +380,12 @@ def main():
                                   CUTS), LANG_PT)
     if lang_pt_br.missing():
         print("pt-BR: no translation for " + ", ".join(lang_pt_br.missing()))
+    write_lang(lang_es_es.entries(pieces, spells, types, load("Gems"),
+                                  named_pieces, RECIPE_QUANTITY, KIT_USES,
+                                  CUTS), LANG_ES)
+    if lang_es_es.missing():
+        print("es-ES: no translation for " + ", ".join(lang_es_es.missing()))
+    prune((ITEMS_OUT, DEFS_OUT, SCROLLS_OUT, GEMS_OUT))
     print(f"Generated {count} jewelry items, {named} named pieces, "
           f"{scrolls} scrolls and {gems} cut gems and kits.")
 

@@ -1,13 +1,19 @@
 $C = "../Common.ui";
 
 // The Treasures Case page (Nov 11), opened by right-clicking the case
-// (JewelryCasePage.java). The top row is what the case holds: two
-// rings, a necklace and a bracer, each slot with a picture of what
-// goes in it. Below are the pieces the player carries. Moving is by
-// click: each slot is a one-slot ItemGrid with an invisible Button
-// over it, because page item grids don't send clicks or take drags.
-// The button carries the piece's tooltip (it covers the grid's own).
-// Generated once by hand; keep the ids in step with the Java.
+// or with /mt case (JewelryCasePage.java). Each slot is a one-slot
+// ItemGrid with an invisible Button over it, because page item grids
+// don't send clicks or take drags; the button carries the piece's
+// tooltip (it covers the grid's own). Keep the ids in step with the
+// Java.
+//
+// v1.3 (Mark, Nov 19): framed sections on the left (worn, carried,
+// settings), each with a title strip, and on the right what the worn
+// pieces add up to (#Totals). A worn slot shows a chip for its state
+// (paused, out of charge). Choices are segments (Nov 20): a row of
+// boxes, the chosen one lit, each an invisible button over a box, as
+// the slots are. The frames, chips and boxes are drawn by
+// tools/make_case_panel_art.py.
 
 @Slot = 74;
 
@@ -20,11 +26,17 @@ $C = "../Common.ui";
 
 @Label = (FontSize: 14, TextColor: #c9d2dd);
 @Hint = (FontSize: 13, TextColor: #8f9bab);
+@HeaderTitle = (FontSize: 14, TextColor: #e8c96a, RenderBold: true, RenderUppercase: true, VerticalAlignment: Center);
+@HeaderHint = (FontSize: 13, TextColor: #8f9bab, VerticalAlignment: Center);
+@Chip = (FontSize: 10, TextColor: #ffffff, RenderBold: true, RenderUppercase: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+@PanelBackground = (TexturePath: "MagicTreasures/CasePanel.png", Border: 8);
+@Seg = (FontSize: 12, TextColor: #ffffff, RenderBold: true, RenderUppercase: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+@SegSmall = (FontSize: 11, TextColor: #ffffff, RenderBold: true, RenderUppercase: true, HorizontalAlignment: Center, VerticalAlignment: Center);
 
 $C.@PageOverlay {}
 
 $C.@DecoratedContainer {
-  Anchor: (Width: 730, Height: 480);
+  Anchor: (Width: 1080, Height: 650);
 
   #Title {
     Group {
@@ -35,314 +47,815 @@ $C.@DecoratedContainer {
   }
 
   #Content {
-    LayoutMode: Top;
+    LayoutMode: Left;
 
-    Label {
-      Text: %server.customUI.mtJewelryCase.worn;
-      Style: @Label;
-    }
+    // the left column: worn, carried, settings
     Group {
-      LayoutMode: Left;
-      Anchor: (Height: @Slot + 4);
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #WornGrid0 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Ring.png");
-        }
-        Button #WornButton0 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #WornGrid1 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Ring.png");
-        }
-        Button #WornButton1 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #WornGrid2 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Necklace.png");
-        }
-        Button #WornButton2 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #WornGrid3 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Bracer.png");
-        }
-        Button #WornButton3 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-    }
+      LayoutMode: Top;
+      Anchor: (Width: 712);
 
-    Label {
-      Padding: (Top: 10);
-      Text: %server.customUI.mtJewelryCase.carried;
-      Style: @Label;
-    }
-    Group {
-      LayoutMode: Left;
-      Anchor: (Height: @Slot + 4);
       Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid0 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+        LayoutMode: Top;
+        Background: @PanelBackground;
+        Padding: (Bottom: 8);
+        Group {
+          LayoutMode: Left;
+          Anchor: (Height: 26);
+          Padding: (Horizontal: 10);
+          Background: (TexturePath: "MagicTreasures/CasePanelHeader.png", HorizontalBorder: 8, VerticalBorder: 0);
+          Label {
+            Text: %server.customUI.mtJewelryCase.wornTitle;
+            Style: @HeaderTitle;
+          }
+          Label {
+            Anchor: (Left: 12);
+            Text: %server.customUI.mtJewelryCase.wornHint;
+            Style: @HeaderHint;
+          }
         }
-        Button #CarryButton0 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+        Group {
+          LayoutMode: Left;
+          Anchor: (Top: 6, Height: @Slot + 4);
+          Padding: (Horizontal: 8);
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #WornGrid0 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Ring.png");
+            }
+            Group #PausedChip0 {
+              Anchor: (Width: 66, Height: 16, Left: 5, Bottom: 4);
+              Background: (TexturePath: "MagicTreasures/CaseChip_Red.png", Border: 5);
+              Visible: false;
+              Label {
+                Text: %server.customUI.mtJewelryCase.chipPaused;
+                Style: @Chip;
+              }
+            }
+            Group #ChargeChip0 {
+              Anchor: (Width: 66, Height: 16, Left: 5, Bottom: 4);
+              Background: (TexturePath: "MagicTreasures/CaseChip_Amber.png", Border: 5);
+              Visible: false;
+              Label {
+                Text: %server.customUI.mtJewelryCase.chipCharge;
+                Style: @Chip;
+              }
+            }
+            Button #WornButton0 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #WornGrid1 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Ring.png");
+            }
+            Group #PausedChip1 {
+              Anchor: (Width: 66, Height: 16, Left: 5, Bottom: 4);
+              Background: (TexturePath: "MagicTreasures/CaseChip_Red.png", Border: 5);
+              Visible: false;
+              Label {
+                Text: %server.customUI.mtJewelryCase.chipPaused;
+                Style: @Chip;
+              }
+            }
+            Group #ChargeChip1 {
+              Anchor: (Width: 66, Height: 16, Left: 5, Bottom: 4);
+              Background: (TexturePath: "MagicTreasures/CaseChip_Amber.png", Border: 5);
+              Visible: false;
+              Label {
+                Text: %server.customUI.mtJewelryCase.chipCharge;
+                Style: @Chip;
+              }
+            }
+            Button #WornButton1 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #WornGrid2 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Necklace.png");
+            }
+            Group #PausedChip2 {
+              Anchor: (Width: 66, Height: 16, Left: 5, Bottom: 4);
+              Background: (TexturePath: "MagicTreasures/CaseChip_Red.png", Border: 5);
+              Visible: false;
+              Label {
+                Text: %server.customUI.mtJewelryCase.chipPaused;
+                Style: @Chip;
+              }
+            }
+            Group #ChargeChip2 {
+              Anchor: (Width: 66, Height: 16, Left: 5, Bottom: 4);
+              Background: (TexturePath: "MagicTreasures/CaseChip_Amber.png", Border: 5);
+              Visible: false;
+              Label {
+                Text: %server.customUI.mtJewelryCase.chipCharge;
+                Style: @Chip;
+              }
+            }
+            Button #WornButton2 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #WornGrid3 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Bracer.png");
+            }
+            Group #PausedChip3 {
+              Anchor: (Width: 66, Height: 16, Left: 5, Bottom: 4);
+              Background: (TexturePath: "MagicTreasures/CaseChip_Red.png", Border: 5);
+              Visible: false;
+              Label {
+                Text: %server.customUI.mtJewelryCase.chipPaused;
+                Style: @Chip;
+              }
+            }
+            Group #ChargeChip3 {
+              Anchor: (Width: 66, Height: 16, Left: 5, Bottom: 4);
+              Background: (TexturePath: "MagicTreasures/CaseChip_Amber.png", Border: 5);
+              Visible: false;
+              Label {
+                Text: %server.customUI.mtJewelryCase.chipCharge;
+                Style: @Chip;
+              }
+            }
+            Button #WornButton3 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+        }
+        // under each slot, a green box (its spells and runes on) and a
+        // red one (paused), the chosen one lit (JewelryCasePage.setPaused)
+        Group {
+          LayoutMode: Left;
+          Anchor: (Top: 4, Height: 22);
+          Padding: (Horizontal: 8);
+        Group #Pause0 {
+          LayoutMode: Left;
+          Anchor: (Width: @Slot + 2, Height: 22);
+          Group {
+            Anchor: (Width: 36, Height: 22);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #SpellsOn0Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Green.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.spellsOn;
+              Style: @SegSmall;
+            }
+            Button #SpellsOn0 {
+              Anchor: (Width: 36, Height: 22);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+          Group {
+            Anchor: (Width: 36, Height: 22);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #SpellsOff0Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Red.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.spellsOff;
+              Style: @SegSmall;
+            }
+            Button #SpellsOff0 {
+              Anchor: (Width: 36, Height: 22);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+        }
+        Group #Pause1 {
+          LayoutMode: Left;
+          Anchor: (Width: @Slot + 2, Height: 22);
+          Group {
+            Anchor: (Width: 36, Height: 22);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #SpellsOn1Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Green.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.spellsOn;
+              Style: @SegSmall;
+            }
+            Button #SpellsOn1 {
+              Anchor: (Width: 36, Height: 22);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+          Group {
+            Anchor: (Width: 36, Height: 22);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #SpellsOff1Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Red.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.spellsOff;
+              Style: @SegSmall;
+            }
+            Button #SpellsOff1 {
+              Anchor: (Width: 36, Height: 22);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+        }
+        Group #Pause2 {
+          LayoutMode: Left;
+          Anchor: (Width: @Slot + 2, Height: 22);
+          Group {
+            Anchor: (Width: 36, Height: 22);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #SpellsOn2Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Green.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.spellsOn;
+              Style: @SegSmall;
+            }
+            Button #SpellsOn2 {
+              Anchor: (Width: 36, Height: 22);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+          Group {
+            Anchor: (Width: 36, Height: 22);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #SpellsOff2Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Red.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.spellsOff;
+              Style: @SegSmall;
+            }
+            Button #SpellsOff2 {
+              Anchor: (Width: 36, Height: 22);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+        }
+        Group #Pause3 {
+          LayoutMode: Left;
+          Anchor: (Width: @Slot + 2, Height: 22);
+          Group {
+            Anchor: (Width: 36, Height: 22);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #SpellsOn3Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Green.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.spellsOn;
+              Style: @SegSmall;
+            }
+            Button #SpellsOn3 {
+              Anchor: (Width: 36, Height: 22);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+          Group {
+            Anchor: (Width: 36, Height: 22);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #SpellsOff3Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Red.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.spellsOff;
+              Style: @SegSmall;
+            }
+            Button #SpellsOff3 {
+              Anchor: (Width: 36, Height: 22);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+        }
         }
       }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid1 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton1 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid2 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton2 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid3 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton3 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid4 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton4 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid5 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton5 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid6 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton6 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid7 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton7 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid8 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton8 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-    }
-    Group {
-      LayoutMode: Left;
-      Anchor: (Height: @Slot + 4);
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid9 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton9 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid10 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton10 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid11 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton11 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid12 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton12 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid13 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton13 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid14 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton14 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid15 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton15 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid16 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton16 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-      Group {
-        Anchor: (Width: @Slot + 2, Height: @Slot + 2);
-        ItemGrid #CarryGrid17 {
-          Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
-          SlotsPerRow: 1;
-          Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
-        }
-        Button #CarryButton17 {
-          Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
-          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
-        }
-      }
-    }
 
-    // v1.3 (Mark, Nov 19): how the worn-jewelry HUD shows spell
-    // cooldowns, seconds or bars, saved per player (HudSettings.java)
-    Group {
-      LayoutMode: Left;
-      Anchor: (Top: 8, Height: 32);
-      Label #HudCooldownMode {
-        Anchor: (Width: 300);
+      Group {
+        LayoutMode: Top;
+        Anchor: (Top: 8);
+        Background: @PanelBackground;
+        Padding: (Bottom: 8);
+        Group {
+          LayoutMode: Left;
+          Anchor: (Height: 26);
+          Padding: (Horizontal: 10);
+          Background: (TexturePath: "MagicTreasures/CasePanelHeader.png", HorizontalBorder: 8, VerticalBorder: 0);
+          Label {
+            Text: %server.customUI.mtJewelryCase.carriedTitle;
+            Style: @HeaderTitle;
+          }
+          Label {
+            Anchor: (Left: 12);
+            Text: %server.customUI.mtJewelryCase.carriedHint;
+            Style: @HeaderHint;
+          }
+        }
+        Group {
+          LayoutMode: Left;
+          Anchor: (Top: 6, Height: @Slot + 4);
+          Padding: (Horizontal: 8);
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid0 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton0 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid1 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton1 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid2 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton2 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid3 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton3 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid4 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton4 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid5 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton5 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid6 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton6 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid7 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton7 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid8 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton8 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+        }
+        Group {
+          LayoutMode: Left;
+          Anchor: (Height: @Slot + 4);
+          Padding: (Horizontal: 8);
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid9 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton9 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid10 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton10 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid11 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton11 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid12 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton12 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid13 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton13 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid14 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton14 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid15 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton15 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid16 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton16 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+          Group {
+            Anchor: (Width: @Slot + 2, Height: @Slot + 2);
+            ItemGrid #CarryGrid17 {
+              Anchor: (Width: @Slot + 2, Height: @Slot + 2, Horizontal: 0, Vertical: 0);
+              SlotsPerRow: 1;
+              Style: (...@Grid, SlotBackground: "MagicTreasures/CaseSlot_Plain.png");
+            }
+            Button #CarryButton17 {
+              Anchor: (Width: @Slot, Height: @Slot, Horizontal: 0, Vertical: 0);
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+          }
+        }
+      }
+
+      // the player's settings, saved per player (HudSettings.java)
+      Group {
+        LayoutMode: Top;
+        Anchor: (Top: 8);
+        Background: @PanelBackground;
+        Padding: (Bottom: 8);
+        Group {
+          LayoutMode: Left;
+          Anchor: (Height: 26);
+          Padding: (Horizontal: 10);
+          Background: (TexturePath: "MagicTreasures/CasePanelHeader.png", HorizontalBorder: 8, VerticalBorder: 0);
+          Label {
+            Text: %server.customUI.mtJewelryCase.settingsTitle;
+            Style: @HeaderTitle;
+          }
+        }
+        Group {
+          LayoutMode: Top;
+          Padding: (Horizontal: 12, Top: 2);
+        Group {
+          LayoutMode: Left;
+          Anchor: (Top: 6, Height: 26);
+          Label {
+            Anchor: (Width: 180);
+            Text: %server.customUI.mtJewelryCase.settingHud;
+            Style: (...@Label, VerticalAlignment: Center);
+          }
+          Group {
+            Anchor: (Width: 124, Height: 26);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #HudShowOFFLit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Gold.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.optHudOff;
+              Style: @Seg;
+            }
+            Button #HudShowOFF {
+              Anchor: (Width: 124, Height: 26);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+          Group {
+            Anchor: (Width: 124, Height: 26);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #HudShowALWAYSLit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Gold.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.optHudAlways;
+              Style: @Seg;
+            }
+            Button #HudShowALWAYS {
+              Anchor: (Width: 124, Height: 26);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+          Group {
+            Anchor: (Width: 124, Height: 26);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #HudShowCHANGESLit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Gold.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.optHudChanges;
+              Style: @Seg;
+            }
+            Button #HudShowCHANGES {
+              Anchor: (Width: 124, Height: 26);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+        }
+        Group {
+          LayoutMode: Left;
+          Anchor: (Top: 6, Height: 26);
+          Label {
+            Anchor: (Width: 180);
+            Text: %server.customUI.mtJewelryCase.settingCooldowns;
+            Style: (...@Label, VerticalAlignment: Center);
+          }
+          Group {
+            Anchor: (Width: 124, Height: 26);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #Cooldowns0Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Gold.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.optSeconds;
+              Style: @Seg;
+            }
+            Button #Cooldowns0 {
+              Anchor: (Width: 124, Height: 26);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+          Group {
+            Anchor: (Width: 124, Height: 26);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #Cooldowns1Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Gold.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.optBars;
+              Style: @Seg;
+            }
+            Button #Cooldowns1 {
+              Anchor: (Width: 124, Height: 26);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+        }
+        Group {
+          LayoutMode: Left;
+          Anchor: (Top: 6, Height: 26);
+          Label {
+            Anchor: (Width: 180);
+            Text: %server.customUI.mtJewelryCase.settingWorn;
+            Style: (...@Label, VerticalAlignment: Center);
+          }
+          Group {
+            Anchor: (Width: 124, Height: 26);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #WornLook0Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Gold.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.optShown;
+              Style: @Seg;
+            }
+            Button #WornLook0 {
+              Anchor: (Width: 124, Height: 26);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+          Group {
+            Anchor: (Width: 124, Height: 26);
+            Group {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Off.png", Border: 5);
+            }
+            Group #WornLook1Lit {
+              Background: (TexturePath: "MagicTreasures/CaseSeg_Gold.png", Border: 5);
+              Visible: false;
+            }
+            Label {
+              Text: %server.customUI.mtJewelryCase.optHidden;
+              Style: @Seg;
+            }
+            Button #WornLook1 {
+              Anchor: (Width: 124, Height: 26);
+            }
+          }
+          Group {
+            Anchor: (Width: 2);
+          }
+        }
+        }
+      }
+
+      Label #Message {
+        Padding: (Top: 6, Left: 4);
         Text: "";
-        Style: (...@Label, VerticalAlignment: Center);
-      }
-      $C.@SmallSecondaryTextButton #HudCooldownButton {
-        @Text = %server.customUI.mtJewelryCase.hudSwitch;
+        Style: @Hint;
       }
     }
 
-    Label #Message {
-      Padding: (Top: 6);
-      Text: "";
-      Style: @Hint;
+    // the right column: what the worn pieces add up to
+    // (Jewelry.wornSummary), scrolling if long
+    Group {
+      LayoutMode: Top;
+      FlexWeight: 1;
+      Anchor: (Left: 10);
+      Background: @PanelBackground;
+      Padding: (Bottom: 8);
+          Group {
+            LayoutMode: Left;
+            Anchor: (Height: 26);
+            Padding: (Horizontal: 10);
+            Background: (TexturePath: "MagicTreasures/CasePanelHeader.png", HorizontalBorder: 8, VerticalBorder: 0);
+            Label {
+              Text: %server.customUI.mtJewelryCase.totalsTitle;
+              Style: @HeaderTitle;
+            }
+          }
+      Group {
+        LayoutMode: TopScrolling;
+        FlexWeight: 1;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Horizontal: 12, Top: 8);
+        // filled with one Label per line by JewelryCasePage.totals, so a
+        // wrapped line keeps its indent
+        Group #Totals {
+          LayoutMode: Top;
+        }
+      }
     }
   }
 

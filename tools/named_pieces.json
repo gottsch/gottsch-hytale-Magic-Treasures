@@ -108,5 +108,160 @@
       "Cat_Sight",
       "Storm_Strike"
     ]
+  },
+  {
+    "Id": "MT_Necklace_Evil_Eye",
+    "Base": "MT_Necklace_Gold_Ruby_Great",
+    "Material": "Iron",
+    "Model": "Items/MagicTreasures/Necklaces/Necklace_Evil_Eye.blockymodel",
+    "Texture": "Items/MagicTreasures/Rings/Ring_Evil_Eye.png",
+    "Icon": "Icons/Items/MagicTreasures/MT_Necklace_Evil_Eye.png",
+    "Name": "Evil Eye Amulet",
+    "Lore": "A witch's eye, cut from a ruby and set in black iron. It never closes, and whoever strikes you feels it watching.",
+    "Quality": "Epic",
+    "Cut": "Flawless",
+    "Spells": [
+      "Evil_Eye"
+    ],
+    "SpellOverrides": {
+      "Cooldown": 8,
+      "Duration": 6
+    }
+  },
+  {
+    "Id": "MT_Bracer_Broken_Shackle",
+    "Base": "MT_Bracer_Copper_Great",
+    "Model": "Items/MagicTreasures/Bracers/Bracer_Broken_Shackle.blockymodel",
+    "Icon": "Icons/Items/MagicTreasures/MT_Bracer_Broken_Shackle.png",
+    "Name": "Broken Shackle",
+    "Lore": "All that is left of a prisoner's chains. Whatever held them could not hold them for long.",
+    "Quality": "Rare",
+    "Spells": [
+      "Break_Free"
+    ],
+    "SpellOverrides": {
+      "Cooldown": 12,
+      "Duration": 4
+    }
+  },
+  {
+    "Id": "MT_Ring_Caged_Soul",
+    "Base": "MT_Ring_Silver_Topaz",
+    "Model": "Items/MagicTreasures/Rings/Ring_Caged_Soul.blockymodel",
+    "Texture": "Items/MagicTreasures/Rings/Ring_Caged_Soul.png",
+    "Icon": "Icons/Items/MagicTreasures/MT_Ring_Caged_Soul.png",
+    "Name": "Caged Soul",
+    "Lore": "A wisp of a soul, caught behind silver bars. It stirs only when something dies near it, and it is always hungry.",
+    "Quality": "Rare",
+    "Spells": [
+      "Vampiric_Kiss"
+    ],
+    "SoulCharge": 5
+  },
+  {
+    "Id": "MT_Ring_Heartwood",
+    "Base": "MT_Ring_Copper_Emerald",
+    "Model": "Items/MagicTreasures/Rings/Ring_Heartwood.blockymodel",
+    "Texture": "Items/MagicTreasures/Rings/Ring_Heartwood.png",
+    "Icon": "Icons/Items/MagicTreasures/MT_Ring_Heartwood.png",
+    "Name": "Heartwood",
+    "Lore": "Grown, not forged: a band of living green with an emerald bud at its heart. It mends whoever wears it, and hardens their skin like old bark.",
+    "Quality": "Rare",
+    "Cut": "Fine",
+    "Spells": [
+      "Healing",
+      "Stoneskin"
+    ]
+  },
+  {
+    "Id": "MT_Ring_Dragon_Claw",
+    "Base": "MT_Ring_Gold_Ruby_Great",
+    "Material": "Iron",
+    "Model": "Items/MagicTreasures/Rings/Ring_Dragon_Claw.blockymodel",
+    "Texture": "Items/MagicTreasures/Rings/Ring_Dragon_Claw.png",
+    "Icon": "Icons/Items/MagicTreasures/MT_Ring_Dragon_Claw.png",
+    "Name": "Dragon's Claw",
+    "Lore": "Black iron claws, forged in the shape of a dragon's foot, clutching a coal-red ruby. The fire it holds burns your foes and never you.",
+    "Quality": "Epic",
+    "Cut": "Flawless",
+    "Spells": [
+      "Greater_Fire_Strike",
+      "Fire_Ward"
+    ]
+  },
+  {
+    "Id": "MT_Ring_Frost_Crystal",
+    "Base": "MT_Ring_Copper",
+    "Material": "Rime",
+    "Model": "Items/MagicTreasures/Rings/Ring_Frost_Crystal.blockymodel",
+    "Texture": "Items/MagicTreasures/Rings/Ring_Frost_Crystal.png",
+    "Icon": "Icons/Items/MagicTreasures/MT_Ring_Frost_Crystal.png",
+    "Name": "Rimeshard",
+    "Lore": "Shards of rime that never melt, grown round a band of the same ice. Each blow it strikes is bitter cold, and each one cracks it a little more.",
+    "Quality": "Rare",
+    "Spells": [
+      "Greater_Frost_Strike"
+    ],
+    "SpellOverrides": {
+      "Effect": 28
+    }
+  },
+  {
+    "Id": "MT_Ring_Signet",
+    "Base": "MT_Ring_Copper_Diamond_Great",
+    "Style": "Lords",
+    "Model": "Items/MagicTreasures/Rings/Ring_Signet.blockymodel",
+    "Texture": "Items/MagicTreasures/Rings/Ring_Signet.png",
+    "Icon": "Icons/Items/MagicTreasures/MT_Ring_Signet.png",
+    "Name": "Runekeeper's Signet",
+    "Lore": "The seal of an order of rune-scribes, a diamond at its heart. It casts nothing of its own, but the runes set in it answer louder.",
+    "Quality": "Rare",
+    "Cut": "Fine",
+    "RuneBoost": 1.25
+  },
+  {
+    "Id": "MT_Ring_Sunstone",
+    "Base": "MT_Ring_Gold_Topaz",
+    "Model": "Items/MagicTreasures/Rings/Ring_Sunstone.blockymodel",
+    "Texture": "Items/MagicTreasures/Rings/Ring_Sunstone.png",
+    "Icon": "Icons/Items/MagicTreasures/MT_Ring_Sunstone.png",
+    "Name": "Sunstone",
+    "Lore": "A topaz that drank the noon light for a hundred summers, ringed with golden rays. Stand in the sun and it gives that light back to you.",
+    "Quality": "Rare",
+    "Cut": "Fine",
+    "Spells": [
+      "Sunmend"
+    ]
+  },
+  {
+    "Id": "MT_Bracer_Dragonscale",
+    "Base": "MT_Bracer_Gold_Ruby_Great",
+    "Model": "Items/MagicTreasures/Bracers/Bracer_Dragonscale.blockymodel",
+    "Texture": "Items/MagicTreasures/Rings/Ring_Dragonscale.png",
+    "Icon": "Icons/Items/MagicTreasures/MT_Bracer_Dragonscale.png",
+    "Name": "Dragonscale Bracer",
+    "Lore": "Scales shed by a red dragon, riveted to gold round a ruby like a banked coal. Fire finds no purchase on whoever wears them.",
+    "Quality": "Epic",
+    "Cut": "Flawless",
+    "Spells": [
+      "Dragonscale"
+    ]
+  },
+  {
+    "Id": "MT_Necklace_Feather_Charm",
+    "Base": "MT_Necklace_Silver",
+    "Model": "Items/MagicTreasures/Necklaces/Necklace_Feather_Charm.blockymodel",
+    "Texture": "Items/MagicTreasures/Rings/Ring_Feather_Charm.png",
+    "Icon": "Icons/Items/MagicTreasures/MT_Necklace_Feather_Charm.png",
+    "Name": "Feather Charm",
+    "Lore": "A griffon's feather bound in silver wire. Whoever wears it comes down as softly as it once did.",
+    "Quality": "Rare",
+    "Spells": [
+      "Featherfall"
+    ],
+    "SpellOverrides": {
+      "Effect": 0.8,
+      "Cooldown": 8
+    }
   }
 ]

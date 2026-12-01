@@ -105,7 +105,7 @@ public record JewelryStats(@Nullable JewelryDefinition definition, @Nullable Jew
         double maxMana = 5 * Math.round((material.getMana() + gemMana) * style.getManaMultiplier() / 5);
         int maxUses = (int) Math.round(material.getUses() * style.getUsesMultiplier());
         int maxLevel = material.getMaxLevel() + style.getMaxLevel();
-        int maxRepairs = material.getRepairs() + style.getRepairs();
+        int maxRepairs = Math.max(0, material.getRepairs() + style.getRepairs());
         int maxRecharges = material.getRecharges() + gemRecharges;
         SpellFactors factors = gem == null ? material.getFactors()
                 : material.getFactors().multiply(cut.scale(gem.getFactors()));

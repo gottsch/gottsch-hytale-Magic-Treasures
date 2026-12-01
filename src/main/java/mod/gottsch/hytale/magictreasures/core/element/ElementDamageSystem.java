@@ -125,6 +125,10 @@ public class ElementDamageSystem extends DamageEventSystem {
         if (victimPlayer != null && !cause.doesBypassResistances()) {
             amount *= (float) (1 - ElementWear.resistance(victimPlayer.getUuid(), cause));
         }
+        if (victimPlayer != null && ElementWear.matches("Fall", cause)) {
+            // Featherfall (v1.3): the hurt cast that follows spends its charge
+            amount *= (float) (1 - SpellEngine.fallCut(victimPlayer.getUuid()));
+        }
         Ref<EntityStore> attacker = damage.getSource() instanceof Damage.EntitySource source ? source.getRef() : null;
         if (victimPlayer != null) {
             // hurt spells start now (a Ward Nov 12; Thorns and Barrier Nov 17), after the

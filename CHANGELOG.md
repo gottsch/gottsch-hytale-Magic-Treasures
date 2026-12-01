@@ -9,6 +9,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Evil Eye** (level 3): curses whoever hits you, in melee or with a shot, for 4 seconds: they deal 25% less damage and move 30% slower. Every 12 seconds.
+- **Break Free** (level 2): when you're slowed, rooted, frozen or stunned, it frees you and gives a burst of speed and a moment's immunity to slows and freezes. Every 20 seconds. Your own ability wind-ups and potions aren't touched.
+- Their spell scrolls are in chests and on monsters with the others.
+- **Evil Eye Amulet:** a named Epic iron necklace, a ruby with a slit pupil in a round frame of blackened iron. Its Evil Eye lasts 6 seconds, every 8. Worn, the eye hangs on your chest. Found in deeper chests and on bosses.
+- **Broken Shackle:** a named Rare copper bracer, a manacle with its snapped chain hanging from a ring-bolt. Its Break Free comes every 12 seconds and lasts 4. Worn, the chain hangs from your wrist. Found in chests from the middle depths and on bosses.
+- **Caged Soul:** a named Rare silver ring, a glowing topaz soul in a silver cage, with Vampiric Kiss. It never refills with time: each hostile you kill feeds it 5 charge. Found in chests from the middle depths and on bosses.
+- **Four more named rings**, found in chests and on bosses:
+  - Heartwood (Rare): a green band with an emerald in a crown of leaves. Healing and Stoneskin, sharing its charge.
+  - Dragon's Claw (Epic): iron claws gripping a large ruby. Greater Fire Strike and Fire Ward, sharing its charge.
+  - Rimeshard (Rare): a ring grown all of rime, ice that never melts, with shards standing out of it. Its Greater Frost Strike hits for 28 instead of 16, and it always resists ice a little, but it has only 50 uses and can't be repaired.
+  - Runekeeper's Signet (Rare): a flat engraved copper seal with a small diamond. It has no spell of its own but holds three runes and boosts them a quarter more than its metal and gem alone.
+- **Four new spells**, with scrolls in chests and on monsters like the others:
+  - Sunmend (level 3): heals 5 every 5 seconds while you're hurt and standing in bright light, in the sun or by a strong lamp. Cat Sight's daytime twin.
+  - Featherfall (level 2): takes 60% off a fall's damage, every 15 seconds.
+  - Haste (level 4): every 5 seconds, takes 2 seconds off your other spells' running cooldowns.
+  - Dragonscale (level 5): when fire hurts you, wards you against 70% of fire for 45 seconds and puts out your burning.
+- **Three more named pieces**, found in chests and on bosses:
+  - Sunstone (Rare ring): a gold sunburst round a large topaz, with Sunmend.
+  - Dragonscale Bracer (Epic): a gold cuff covered in red dragon scales round a ruby, with Dragonscale. Worn, it is scaled too.
+  - Feather Charm (Rare necklace): a griffon's feather bound in silver wire. Its Featherfall takes 80% off a fall, every 8 seconds.
+- The worn-jewelry panel can show spell cooldowns as bars instead of seconds: a thin red bar per spell under its name, full when the spell is cast and emptying as its cooldown runs down. Switch it on the Treasures Case page ("HUD cooldowns"); each player's choice is saved.
+- **Spanish (es-ES) translation**, written as neutral Spanish so it reads naturally in Latin America too: everything the Brazilian Portuguese covers, using the game's own Spanish words (Lingote, Mesa de Trabajo, Zafiro, estamina). The output of the operator commands stays in English.
+- `/mt case` opens your Treasures Case from anywhere in your inventory, for everyone. Right-clicking the held case doesn't open it while you have a shield in your off hand, as the shield's guard takes the right-click.
+- Pause or resume a worn piece's spells and runes with the green and red boxes under its slot in the Treasures Case. A paused piece casts and boosts nothing but keeps refilling, so its charge waits until you need it. Its tooltip and HUD row say it's paused. Its elemental properties still apply.
+- A Treasures Case setting for when the HUD shows: always, never, or on change, which shows only the pieces with a spell cooling down or charge refilling.
+- A Treasures Case setting to hide your worn jewelry. The pieces still work, they just aren't drawn on you.
+- The Treasures Case page has a new look: framed sections for what you wear, what you carry and your settings, and a column on the right showing what your worn jewelry adds up to: every spell and what it does, your runes, and your elemental properties summed across all your pieces, with a note where a total is past its cap. A worn slot shows a chip when its piece is paused or out of charge. Settings are rows of boxes, one per choice, the chosen one lit.
+- `/mt hits` also shows each hit you block: the stamina it cost and the drain before and after Guard, and whether each worn Guard stunned the attacker or why not.
+
+### Changed
+
+- Magic Treasures loot in chests is rarer (Mark, Nov 19: both cave chests he opened had a scroll, a cut gem and jewelry). The chance a chest has any, then how many pieces:
+  - Tier 1: 10% (was 25%), 1 piece.
+  - Tier 2: 18% (was 35%), 1 piece (was 1 or 2).
+  - Tier 3: 25% (was 45%), 1 piece (was 1 or 2).
+  - Tier 4: 30% (was 60%), 1 or 2 pieces (was 1 to 3).
+  - Tier 5: 50% (was 75%), 1 or 2 pieces (was 2 or 3).
+  - Barrels, pots and coffins: 4% (was 8%).
+  - Monster and boss drops are unchanged. Server owners can still scale chests with `ChestLootChance`.
+  - Zone 1 chests give at most tier 2 loot. The game marks some zone 1 chests tier 3 or 4 (`Zone1_Encounters_Tier4`), and they gave Great gold jewelry near spawn.
+- A worn bracer is hidden while you wear gauntlets or other hand armor, since their cuffs cut through it. It shows again when you take them off; rings stay on your fingers either way.
+
+## [1.2.1] - 2026-11-30
+
+### Fixed
+
+- The Treasures Case couldn't be crafted in adventure mode: it needed a Leather Strap, which nothing in the game makes or drops. It now takes 3 Light Leather and 1 Iron Bar.
+
+### Added
+
+These came with 1.2.0 but were missing from its notes.
+
 - **Guard** (level 3), a new spell that works when you block with a shield or a weapon's guard:
   - While the piece has the charge for a cast, every block costs 30% less stamina.
   - A blocked melee hit stuns the attacker for 1 second, every 8 seconds.
@@ -18,8 +70,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - It never runs out or breaks, under a Curse of Vanishing.
   - Worn, it covers most of your forearm, taller than other bracers, with its plates, the sapphire ring at the elbow and its boss.
   - Found on bosses and in the deepest chests.
-- The worn-jewelry panel can show spell cooldowns as bars instead of seconds: a thin red bar per spell under its name, full when the spell is cast and emptying as its cooldown runs down. Switch it on the Treasures Case page ("HUD cooldowns"); each player's choice is saved.
-- `/mt hits` also shows each hit you block: the stamina it cost and the drain before and after Guard, and whether each worn Guard stunned the attacker or why not.
 
 ## [1.2.0] - 2026-11-19
 

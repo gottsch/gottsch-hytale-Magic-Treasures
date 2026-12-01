@@ -179,7 +179,7 @@ public class GuardSystem extends DamageEventSystem {
     private static double cut(ItemStack piece) {
         JewelryStats stats = Jewelry.stats(piece);
         JewelryState state = Jewelry.state(piece);
-        if (!stats.known() || state == null) {
+        if (!stats.known() || state == null || state.isPaused()) {
             return 0;
         }
         JewelryDefinition definition = stats.definition();

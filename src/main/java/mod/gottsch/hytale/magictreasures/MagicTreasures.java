@@ -48,6 +48,7 @@ import mod.gottsch.hytale.magictreasures.core.spell.HitSpellDamageSystem;
 import mod.gottsch.hytale.magictreasures.core.spell.HitMeter;
 import mod.gottsch.hytale.magictreasures.core.spell.RuneBoostSystem;
 import mod.gottsch.hytale.magictreasures.core.spell.SpellEngine;
+import mod.gottsch.hytale.magictreasures.core.spell.SoulCageSystem;
 import mod.gottsch.hytale.magictreasures.core.spell.SpellTickSystem;
 import mod.gottsch.hytale.magictreasures.core.wear.JewelryWear;
 import mod.gottsch.hytale.magictreasures.core.wear.WornJewelrySystem;
@@ -92,6 +93,7 @@ public class MagicTreasures extends JavaPlugin {
         this.getEntityStoreRegistry().registerSystem(new HitSpellDamageSystem());
         // curses (Nov 13): Curse of Vanishing destroys cursed pieces when their holder dies
         this.getEntityStoreRegistry().registerSystem(new VanishingCurseSystem());
+        this.getEntityStoreRegistry().registerSystem(new SoulCageSystem());
         // elements (Nov 11): worn resistances, damage bonuses, crits and on-hit statuses.
         // Registered before HitMeter.After, which orders itself after it.
         this.getEntityStoreRegistry().registerSystem(new ElementDamageSystem());

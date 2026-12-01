@@ -5,7 +5,7 @@
     "Barrels"
   ],
   "Priority": 5,
-  "Chance": 0.08,
+  "Chance": 0.04,
   "MinRolls": 1,
   "MaxRolls": 1,
   "Entries": [

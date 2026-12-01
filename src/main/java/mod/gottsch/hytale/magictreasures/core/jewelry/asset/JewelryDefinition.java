@@ -48,7 +48,11 @@ import javax.annotation.Nullable;
  *     <li>{@code Unlimited}: it spends no charge, so it needs no recharges;</li>
  *     <li>{@code Unbreakable}: casting spends no uses, so it needs no repairs;</li>
  *     <li>{@code Curses}: the price of its power, for example {@code Vanishing} (it is
- *     destroyed when its holder dies).</li>
+ *     destroyed when its holder dies);</li>
+ *     <li>{@code SoulCharge}: charge it gains for each hostile mob its wearer kills; a piece
+ *     with it never refills with time (the Caged Soul, v1.3);</li>
+ *     <li>{@code RuneBoost}: how much more it boosts its socketed runes than its metal and
+ *     gem alone, 1.25 being a quarter more (the Signet Ring, v1.3).</li>
  * </ul>
  *
  * @author Mark Gottschling on 11/09/2026
@@ -69,6 +73,8 @@ public class JewelryDefinition implements JsonAssetWithMap<String, DefaultAssetM
             .append(new KeyedCodec<>("Unlimited", Codec.BOOLEAN), (a, v) -> a.unlimited = v, a -> a.unlimited).add()
             .append(new KeyedCodec<>("Unbreakable", Codec.BOOLEAN), (a, v) -> a.unbreakable = v, a -> a.unbreakable).add()
             .append(new KeyedCodec<>("Curses", Codec.STRING_ARRAY), (a, v) -> a.curses = v, a -> a.curses).add()
+            .append(new KeyedCodec<>("SoulCharge", Codec.DOUBLE), (a, v) -> a.soulCharge = v, a -> a.soulCharge).add()
+            .append(new KeyedCodec<>("RuneBoost", Codec.DOUBLE), (a, v) -> a.runeBoost = v, a -> a.runeBoost).add()
             .build();
 
     private static AssetStore<String, JewelryDefinition, DefaultAssetMap<String, JewelryDefinition>> assetStore;
@@ -86,6 +92,8 @@ public class JewelryDefinition implements JsonAssetWithMap<String, DefaultAssetM
     protected Boolean unlimited;
     protected Boolean unbreakable;
     protected String[] curses;
+    protected Double soulCharge;
+    protected Double runeBoost;
 
     /** The curse that destroys a piece when its holder dies. */
     public static final String CURSE_VANISHING = "Vanishing";
@@ -188,6 +196,22 @@ public class JewelryDefinition implements JsonAssetWithMap<String, DefaultAssetM
         return unbreakable != null && unbreakable;
     }
 
+    /**
+     * @return charge gained per hostile mob the wearer kills, 0 if none; a piece with it never
+     * refills with time
+     */
+    public double getSoulCharge() {
+        return soulCharge == null ? 0 : soulCharge;
+    }
+
+    /**
+     * @return how much more the piece boosts its runes than its metal and gem alone, 1 if no
+     * more: its rune cost and cooldown are divided by it and its rune damage multiplied
+     */
+    public double getRuneBoost() {
+        return runeBoost == null || runeBoost <= 0 ? 1 : runeBoost;
+    }
+
     public String[] getCurses() {
         return curses == null ? NONE : curses;
     }
@@ -206,7 +230,8 @@ public class JewelryDefinition implements JsonAssetWithMap<String, DefaultAssetM
      */
     public boolean isNamed() {
         return name != null || getSpells().length > 0 || cut != null || spellOverrides != null || isUnlimited()
-                || isUnbreakable() || getCurses().length > 0;
+                || isUnbreakable() || getCurses().length > 0 || getSoulCharge() > 0
+                || getRuneBoost() != 1;
     }
 
     @Override

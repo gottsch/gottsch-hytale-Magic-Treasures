@@ -121,7 +121,8 @@ public class RuneBoostSystem extends EntityEventSystem<EntityStore, InteractionC
         int match = -1;
         for (int i = 0; i < worn.pieces().size(); i++) {
             JewelryState state = Jewelry.state(worn.pieces().get(i));
-            if (state != null && Arrays.asList(state.getRunes()).contains(runeId) && state.getUses() > 0) {
+            if (state != null && !state.isPaused() && Arrays.asList(state.getRunes()).contains(runeId)
+                    && state.getUses() > 0) {
                 match = i;
                 break;
             }
@@ -151,6 +152,14 @@ public class RuneBoostSystem extends EntityEventSystem<EntityStore, InteractionC
         multiply(attributes, "Damage", factors.getEffect());
         if (attributes.containsKey("Duration")) {
             multiply(attributes, "Duration", factors.getDuration());
+        }
+        // a piece made to boost runes (the Signet Ring): a further share off the cost and
+        // cooldown and onto the damage
+        double extra = stats.definition() == null ? 1 : stats.definition().getRuneBoost();
+        if (extra != 1) {
+            multiply(attributes, "Cost", 1 / extra);
+            multiply(attributes, "Cooldown", 1 / extra);
+            multiply(attributes, "Damage", extra);
         }
         context.getMetaStore().putMetaObject(ImpactModifiers.CAST_SNAPSHOT, new ImpactModifiers(attributes,
                 snapshot == null ? null : snapshot.getOnHitEffectIds(),

@@ -42,6 +42,9 @@ import mod.gottsch.hytale.magictreasures.core.hud.HudSettings;
 import mod.gottsch.hytale.magictreasures.core.hud.JewelryHud;
 import mod.gottsch.hytale.magictreasures.core.imbue.ItemSlot;
 import mod.gottsch.hytale.magictreasures.core.jewelry.Jewelry;
+import mod.gottsch.hytale.magictreasures.core.jewelry.JewelryState;
+import mod.gottsch.hytale.magictreasures.core.jewelry.JewelryStats;
+import mod.gottsch.hytale.magictreasures.core.spell.asset.Spell;
 import mod.gottsch.hytale.magictreasures.core.jewelry.asset.JewelryDefinition;
 
 import javax.annotation.Nonnull;
@@ -70,8 +73,13 @@ import mod.gottsch.hytale.magictreasures.core.lang.Lang;
  * Everything is read again on each click, as the player's inventory can change while the page
  * is open. Writing to the case raises an inventory change, which updates what is worn.
  * <p>
- * Under the slots (v1.3) is the worn-jewelry HUD's one setting, how spell cooldowns show,
- * seconds or bars ({@link HudSettings}), with a button to switch it.
+ * Under each worn slot (v1.3, Nov 19) are two boxes, its spells and runes on (green) or
+ * paused (red), the chosen one lit; the pause is saved on the piece
+ * ({@code JewelryState.isPaused}). Under the slots are the player's settings
+ * ({@link HudSettings}), each a row of boxes, one per choice (Mark, Nov 20): when the
+ * worn-jewelry HUD shows, how it shows spell cooldowns (seconds or bars), and whether worn
+ * jewelry is drawn on the player. On the right is what the worn pieces add up to, one Label
+ * per line so a wrapped line keeps its indent.
  *
  * @author Mark Gottschling on 11/11/2026
  */
@@ -92,7 +100,12 @@ public class JewelryCasePage extends InteractiveCustomUIPage<JewelryCasePage.Cli
     private static final String EMPTY = "#8f9bab";
     private static final String WORN = "Worn";
     private static final String CARRIED = "Carried";
-    private static final String HUD_COOLDOWNS = "HudCooldowns";
+    private static final String HUD_COOLDOWNS = "Cooldowns";
+    private static final String HUD_SHOW = "HudShow";
+    private static final String WORN_LOOK = "WornLook";
+    private static final String SPELLS_ON = "SpellsOn";
+    private static final String SPELLS_OFF = "SpellsOff";
+    private static final String TOTAL_STYLE = "FontSize: 14, TextColor: #c9d2dd, Wrap: true";
 
     /** The case: its section and slot. */
     private final ItemContainer caseSection;
@@ -119,8 +132,26 @@ public class JewelryCasePage extends InteractiveCustomUIPage<JewelryCasePage.Cli
             events.addEventBinding(CustomUIEventBindingType.Activating, "#CarryButton" + i,
                     new EventData().append(Click.ACTION, CARRIED).append(Click.INDEX, String.valueOf(i)));
         }
-        events.addEventBinding(CustomUIEventBindingType.Activating, "#HudCooldownButton",
-                new EventData().append(Click.ACTION, HUD_COOLDOWNS).append(Click.INDEX, "0"));
+        for (int i = 0; i < SLOT_TYPES.length; i++) {
+            bind(events, SPELLS_ON, i);
+            bind(events, SPELLS_OFF, i);
+        }
+        for (HudSettings.HudShow show : HudSettings.HudShow.values()) {
+            events.addEventBinding(CustomUIEventBindingType.Activating, "#" + HUD_SHOW + show.name(),
+                    new EventData().append(Click.ACTION, HUD_SHOW).append(Click.INDEX, String.valueOf(show.ordinal())));
+        }
+        for (int i = 0; i < 2; i++) {
+            bind(events, HUD_COOLDOWNS, i);
+            bind(events, WORN_LOOK, i);
+        }
+    }
+
+    /**
+     * Binds the segment {@code #<action><index>} to send that action and index.
+     */
+    private static void bind(UIEventBuilder events, String action, int index) {
+        events.addEventBinding(CustomUIEventBindingType.Activating, "#" + action + index,
+                new EventData().append(Click.ACTION, action).append(Click.INDEX, String.valueOf(index)));
     }
 
     @Override
@@ -131,8 +162,16 @@ public class JewelryCasePage extends InteractiveCustomUIPage<JewelryCasePage.Cli
             message = takeOff(ref, store, (short) index);
         } else if (CARRIED.equals(click.action) && index >= 0 && index < carried.size()) {
             message = putOn(carried.get(index));
-        } else if (HUD_COOLDOWNS.equals(click.action)) {
-            switchCooldowns(ref, store);
+        } else if ((SPELLS_ON.equals(click.action) || SPELLS_OFF.equals(click.action))
+                && index >= 0 && index < SLOT_TYPES.length) {
+            message = setPaused((short) index, SPELLS_OFF.equals(click.action));
+        } else if (HUD_COOLDOWNS.equals(click.action) && (index == 0 || index == 1)) {
+            store(ref, store, HudSettings.of(ref, store).copy().setCooldownBars(index == 1));
+        } else if (HUD_SHOW.equals(click.action) && index >= 0 && index < HudSettings.HudShow.values().length) {
+            store(ref, store, HudSettings.of(ref, store).copy().setHudShow(HudSettings.HudShow.values()[index]));
+        } else if (WORN_LOOK.equals(click.action) && (index == 0 || index == 1)) {
+            store(ref, store, HudSettings.of(ref, store).copy().setHideWorn(index == 1));
+            JewelryWear.update(ref, store, false);
         }
         // always answer: a click locks the page ("Loading...") until the server replies
         UICommandBuilder commands = new UICommandBuilder();
@@ -141,13 +180,81 @@ public class JewelryCasePage extends InteractiveCustomUIPage<JewelryCasePage.Cli
     }
 
     /**
-     * Switches how the player's HUD shows spell cooldowns, seconds or bars, and rebuilds the HUD
-     * in the new mode.
+     * Saves the player's changed settings and shows the HUD as they now say.
      */
-    private void switchCooldowns(Ref<EntityStore> ref, Store<EntityStore> store) {
-        boolean bars = !HudSettings.cooldownBars(ref, store);
-        store.putComponent(ref, HudSettings.getComponentType(), new HudSettings(bars));
+    private void store(Ref<EntityStore> ref, Store<EntityStore> store, HudSettings settings) {
+        store.putComponent(ref, HudSettings.getComponentType(), settings);
         JewelryHud.refresh(playerRef, ref, store, WornJewelry.of(ref, store));
+    }
+
+    /**
+     * Pauses the spells and runes of the piece in this case slot, or resumes them. Writing the
+     * piece back raises an inventory change, which re-reads what is worn (Guard's block cut).
+     *
+     * @return a message for the page, null if all went well
+     */
+    @Nullable
+    private Message setPaused(short index, boolean paused) {
+        if (caseItems() == null) {
+            return Lang.of("case.caseMoved");
+        }
+        ItemSlot slot = caseSlot(index);
+        ItemStack piece = slot.get();
+        JewelryState state = Jewelry.state(piece);
+        if (state == null || !hasMagic(state) || state.isPaused() == paused) {
+            return null;
+        }
+        if (!slot.set(Jewelry.withState(piece, state.copy().setPaused(paused)))) {
+            return Lang.of("case.couldNotChange");
+        }
+        return null;
+    }
+
+    /**
+     * Fills the right column, one Label per line, rebuilt each time: a title flush left with
+     * space above it, an entry indented, so a wrapped entry stays under its first line.
+     */
+    private static void totals(UICommandBuilder commands, List<Jewelry.SummaryLine> lines) {
+        commands.clear("#Totals");
+        StringBuilder markup = new StringBuilder();
+        for (int i = 0; i < lines.size(); i++) {
+            Jewelry.SummaryLine line = lines.get(i);
+            String padding = line.title() ? (i == 0 ? "Bottom: 2" : "Top: 10, Bottom: 2") : "Left: 10, Bottom: 2";
+            markup.append("Label #TotalLine").append(i).append(" { Padding: (").append(padding)
+                    .append("); Text: \"\"; Style: (").append(TOTAL_STYLE).append("); }\n");
+        }
+        commands.appendInline("#Totals", markup.toString());
+        for (int i = 0; i < lines.size(); i++) {
+            commands.set("#TotalLine" + i + ".TextSpans", lines.get(i).text());
+        }
+    }
+
+    /**
+     * @return true if the piece has spells and not the charge to cast any of them
+     */
+    private static boolean outOfCharge(@Nullable ItemStack stack, @Nullable JewelryState state) {
+        if (state == null || state.getSpells().length == 0) {
+            return false;
+        }
+        JewelryStats stats = Jewelry.stats(stack);
+        if (!stats.known() || stats.definition().isUnlimited()) {
+            return false;
+        }
+        for (String id : state.getSpells()) {
+            Spell spell = Spell.get(id);
+            if (spell != null && state.getMana() >= spell.withOverrides(stats.definition().getSpellOverrides())
+                    .getCost() * stats.factors().getCost()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * @return true if the piece has spells or runes, so something to pause
+     */
+    private static boolean hasMagic(@Nullable JewelryState state) {
+        return state != null && (state.getSpells().length > 0 || state.getRunes().length > 0);
     }
 
     /**
@@ -266,6 +373,14 @@ public class JewelryCasePage extends InteractiveCustomUIPage<JewelryCasePage.Cli
             ItemStack stack = caseItems == null || i >= caseItems.getCapacity() ? null : caseItems.getItemStack(i);
             commands.set("#WornGrid" + i + ".Slots", List.of(slot(stack)));
             tooltip(commands, "#WornButton" + i, stack, Lang.of("case.slot." + SLOT_TYPES[i]));
+            JewelryState state = Jewelry.isJewelry(stack) ? Jewelry.state(stack) : null;
+            // the slot's state chip (v1.3): paused, or out of charge for its spells
+            boolean paused = state != null && state.isPaused();
+            commands.set("#PausedChip" + i + ".Visible", paused);
+            commands.set("#ChargeChip" + i + ".Visible", !paused && outOfCharge(stack, state));
+            commands.set("#Pause" + i + ".Visible", hasMagic(state));
+            commands.set("#" + SPELLS_ON + i + "Lit.Visible", hasMagic(state) && !paused);
+            commands.set("#" + SPELLS_OFF + i + "Lit.Visible", paused);
         }
         carried = carried(ref, accessor);
         for (int i = 0; i < CARRIED_SLOTS; i++) {
@@ -280,8 +395,15 @@ public class JewelryCasePage extends InteractiveCustomUIPage<JewelryCasePage.Cli
             message = Lang.of("case.noOtherJewelry");
         }
         commands.set("#Message.TextSpans", message == null ? Message.raw("") : message);
-        commands.set("#HudCooldownMode.TextSpans", Lang.of(HudSettings.cooldownBars(ref, accessor)
-                ? "case.hudCooldownBars" : "case.hudCooldownSeconds"));
+        totals(commands, Jewelry.wornSummary(WornJewelry.of(ref, accessor).pieces()));
+        HudSettings settings = HudSettings.of(ref, accessor);
+        for (HudSettings.HudShow show : HudSettings.HudShow.values()) {
+            commands.set("#" + HUD_SHOW + show.name() + "Lit.Visible", settings.getHudShow() == show);
+        }
+        commands.set("#" + HUD_COOLDOWNS + "0Lit.Visible", !settings.isCooldownBars());
+        commands.set("#" + HUD_COOLDOWNS + "1Lit.Visible", settings.isCooldownBars());
+        commands.set("#" + WORN_LOOK + "0Lit.Visible", !settings.isHideWorn());
+        commands.set("#" + WORN_LOOK + "1Lit.Visible", settings.isHideWorn());
     }
 
     /**

@@ -84,7 +84,9 @@ public final class Refill {
         JewelryStats stats = Jewelry.stats(piece);
         JewelryState state = Jewelry.state(piece);
         if (!stats.known() || state == null || stats.maxMana() <= 0
-                || (stats.definition() != null && stats.definition().isUnlimited())) {
+                || (stats.definition() != null && (stats.definition().isUnlimited()
+                || stats.definition().getSoulCharge() > 0))) {
+            // unlimited, or fed by kills instead of time (SoulCageSystem, v1.3)
             return null;
         }
         // above its maximum, as a piece made before the charges changed (v1.2)

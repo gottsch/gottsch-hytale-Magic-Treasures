@@ -1,13 +1,13 @@
 {
   "Source": "Chest",
   "Match": [
-    ".*_Tier3",
+    "(?!Zone1_).*_Tier3",
     "Zone3_.*"
   ],
   "Priority": 30,
-  "Chance": 0.45,
+  "Chance": 0.25,
   "MinRolls": 1,
-  "MaxRolls": 2,
+  "MaxRolls": 1,
   "Entries": [
     {
       "Items": [
@@ -44,6 +44,48 @@
         "MT_Gem_(Ruby|Topaz|Sapphire|Emerald|Diamond|Zephyr|Voidstone)_(Fine|Flawless)"
       ],
       "Weight": 15
+    },
+    {
+      "Items": [
+        "MT_Bracer_Broken_Shackle"
+      ],
+      "Weight": 1
+    },
+    {
+      "Items": [
+        "MT_Ring_Caged_Soul"
+      ],
+      "Weight": 1
+    },
+    {
+      "Items": [
+        "MT_Ring_Heartwood"
+      ],
+      "Weight": 1
+    },
+    {
+      "Items": [
+        "MT_Ring_Frost_Crystal"
+      ],
+      "Weight": 1
+    },
+    {
+      "Items": [
+        "MT_Ring_Signet"
+      ],
+      "Weight": 1
+    },
+    {
+      "Items": [
+        "MT_Ring_Sunstone"
+      ],
+      "Weight": 1
+    },
+    {
+      "Items": [
+        "MT_Necklace_Feather_Charm"
+      ],
+      "Weight": 1
     }
   ]
 }

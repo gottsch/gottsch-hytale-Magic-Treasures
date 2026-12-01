@@ -95,7 +95,22 @@ public record SpellTooltip(Message name, @Nullable Message summary, @Nullable Me
                                     .param("chance", number(spell.getOnHitChance() * 100)));
                 }
             }
-            case WARD -> summary = Lang.of("spell.wards").param("elements", elements(spell));
+            case WARD -> {
+                summary = Lang.of("spell.wards").param("elements", elements(spell));
+                if (!spell.getClears().isEmpty()) {
+                    extras.add(Lang.of("spell.quench"));
+                }
+            }
+            case SUNMEND -> {
+                summary = Lang.of("spell.heals").param("amount", number(effect));
+                extras.add(Lang.of("spell.sunmendWhen"));
+            }
+            case FEATHERFALL -> {
+                summary = Lang.of("spell.featherfall").param("percent",
+                        Math.round(Math.min(SpellEngine.MAX_FALL_CUT, effect) * 100));
+                baseText = Math.round(spell.getEffect() * 100) + "%";
+            }
+            case HASTE -> summary = Lang.of("spell.haste").param("seconds", number(effect));
             case THORNS -> {
                 summary = Lang.of("spell.thorns").param("percent", Math.round(effect * 100));
                 baseText = Math.round(spell.getEffect() * 100) + "%";
@@ -116,6 +131,10 @@ public record SpellTooltip(Message name, @Nullable Message summary, @Nullable Me
                 extras.add(Lang.of("spell.barrierWhen")
                         .param("percent", Math.round(SpellEngine.BARRIER_HEALTH * 100)));
             }
+            case HEX -> summary = Lang.of("spell.hex")
+                    .param("weaken", Math.round(SpellEngine.HEX_WEAKEN * 100))
+                    .param("slow", Math.round(SpellEngine.HEX_SLOW * 100));
+            case BREAK_FREE -> summary = Lang.of("spell.breakFree");
             case CAT_SIGHT -> {
                 summary = null;
                 extras.add(Lang.of("spell.catSightWhen"));
@@ -171,7 +190,7 @@ public record SpellTooltip(Message name, @Nullable Message summary, @Nullable Me
      */
     private static boolean usesEffect(SpellKind kind) {
         return switch (kind) {
-            case HEALING, VAMPIRIC, STRIKE, DRAIN, WEAPON, THORNS, GUARD -> true;
+            case HEALING, VAMPIRIC, STRIKE, DRAIN, WEAPON, THORNS, GUARD, SUNMEND, FEATHERFALL, HASTE -> true;
             default -> false;
         };
     }
