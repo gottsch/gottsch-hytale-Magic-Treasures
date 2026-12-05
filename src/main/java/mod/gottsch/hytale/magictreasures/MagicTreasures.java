@@ -42,6 +42,7 @@ import mod.gottsch.hytale.magictreasures.core.imbue.ImbuePageSupplier;
 import mod.gottsch.hytale.magictreasures.core.wear.JewelryCasePageSupplier;
 import mod.gottsch.hytale.magictreasures.core.jewelry.asset.JewelryAssets;
 import mod.gottsch.hytale.magictreasures.core.curse.VanishingCurseSystem;
+import mod.gottsch.hytale.magictreasures.core.spell.GuardSystem;
 import mod.gottsch.hytale.magictreasures.core.spell.HitSpellDamageSystem;
 import mod.gottsch.hytale.magictreasures.core.spell.HitMeter;
 import mod.gottsch.hytale.magictreasures.core.spell.RuneBoostSystem;
@@ -93,6 +94,7 @@ public class MagicTreasures extends JavaPlugin {
         // elements (Nov 11): worn resistances, damage bonuses, crits and on-hit statuses.
         // Registered before HitMeter.After, which orders itself after it.
         this.getEntityStoreRegistry().registerSystem(new ElementDamageSystem());
+        this.getEntityStoreRegistry().registerSystem(new GuardSystem());
         this.getEntityStoreRegistry().registerSystem(new HitMeter.Before());
         this.getEntityStoreRegistry().registerSystem(new HitMeter.After());
         // loot (Nov 11): added in code to world chests and mob deaths, by our own loot tables,

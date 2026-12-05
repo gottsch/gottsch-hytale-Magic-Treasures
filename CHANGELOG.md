@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-01
+
+### Fixed
+
+- The Treasures Case couldn't be crafted in adventure mode: it needed a Leather Strap, which nothing in the game makes or drops. It now takes 3 Light Leather and 1 Iron Bar.
+
+### Added
+
+These came with 1.2.0 but were missing from its notes.
+
+- **Guard** (level 3), a new spell that works when you block with a shield or a weapon's guard:
+  - While the piece has the charge for a cast, every block costs 30% less stamina.
+  - A blocked melee hit stuns the attacker for 1 second, every 8 seconds.
+  - Its scroll is in chests and on monsters with the others.
+- **Guardian's Vambrace:** a named Legendary silver bracer set with a perfect sapphire.
+  - Its Guard cuts a block's stamina by about half and stuns for 1.5 seconds, as often as every 4 seconds.
+  - It never runs out or breaks, under a Curse of Vanishing.
+  - It shows when worn.
+  - Found on bosses and in the deepest chests.
+
 ## [1.2.0] - 2026-11-19
 
 ### Added

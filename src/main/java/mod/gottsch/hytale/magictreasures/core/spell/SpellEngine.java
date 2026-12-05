@@ -71,7 +71,8 @@ import mod.gottsch.hytale.magictreasures.core.lang.Lang;
  * the player's world thread, outside the ECS systems, so they can change the inventory.
  * <p>
  * {@link #onHurt} runs when the player takes damage and tries every
- * {@link SpellKind.Trigger#HURT} spell (Wards, Thorns, Barrier) whose element it is.
+ * {@link SpellKind.Trigger#HURT} spell (Wards, Thorns, Barrier) whose element it is, and
+ * {@link #onBlock} every {@link SpellKind.Trigger#BLOCK} spell (Guard) when they block a hit.
  * <p>
  * A spell casts when the piece's cooldown for it is over and the piece has the mana. A cast
  * that does something (a heal, a buff started) spends the mana and one use, and starts the
@@ -111,6 +112,9 @@ public final class SpellEngine {
      * so the curse weakens but never leaves the wearer overdrawn (Mark, Nov 18).
      */
     public static final double WEARINESS_STAMINA = 2;
+
+    /** A Guard stuns only an attacker this close, in blocks: a melee hit, not a shot. */
+    public static final double GUARD_REACH = 4.5;
 
     /**
      * Per player: the share of each hit that the last cast of each Weapon spell adds as its
@@ -183,6 +187,22 @@ public final class SpellEngine {
     }
 
     /**
+     * Tries every block spell (Guard) on the player's worn jewelry, after they blocked a hit.
+     *
+     * @param attacker who dealt the blocked hit
+     */
+    public static void onBlock(Ref<EntityStore> ref, Store<EntityStore> store, Ref<EntityStore> attacker) {
+        PlayerRef playerRef = store.getComponent(ref, PlayerRef.getComponentType());
+        if (playerRef == null) {
+            return;
+        }
+        WornJewelry worn = WornJewelry.of(ref, store);
+        if (!worn.pieces().isEmpty()) {
+            cast(SpellKind.Trigger.BLOCK, playerRef.getUuid(), ref, store, worn, 0, null, attacker);
+        }
+    }
+
+    /**
      * Brings each worn piece's charge up to date ({@link Refill#catchUp}), once a second.
      */
     private static void refill(WornJewelry worn, long now) {
@@ -244,6 +264,7 @@ public final class SpellEngine {
         COOLDOWNS.remove(uuid);
         LIT.remove(uuid);
         Refill.onLeave(uuid);
+        GuardSystem.onLeave(uuid);
     }
 
     /**
@@ -365,6 +386,7 @@ public final class SpellEngine {
             case SPEED, STRENGTH, WARD -> buff(spell, factors, ref, store) != null;
             case THORNS -> thorns(spell, factors, ref, damage, victim);
             case BARRIER -> barrier(spell, factors, ref, store);
+            case GUARD -> guard(spell, factors, ref, store, victim);
             case CAT_SIGHT -> {
                 // only in the dark: at night or underground, not in daylight (v1.2)
                 if (!dark(ref, store)) {
@@ -639,6 +661,34 @@ public final class SpellEngine {
             heal(ref, store, spell.getEffect() * factors.getEffect());
         }
         return true;
+    }
+
+    /**
+     * A Guard's stun: starts the spell's effect on the attacker of a blocked hit, for its
+     * duration, if they are within {@link #GUARD_REACH} (a melee hit, not an arrow) and not
+     * already stunned. The stamina it saves is {@link GuardSystem}'s, cast or not.
+     *
+     * @return true if it stunned the attacker
+     */
+    private static boolean guard(Spell spell, SpellFactors factors, Ref<EntityStore> ref, Store<EntityStore> store,
+                                 @Nullable Ref<EntityStore> attacker) {
+        if (attacker == null || !attacker.isValid() || spell.getEntityEffect() == null) {
+            return false;
+        }
+        Store<EntityStore> attackerStore = attacker.getStore();
+        TransformComponent mine = store.getComponent(ref, TransformComponent.getComponentType());
+        TransformComponent theirs = attackerStore.getComponent(attacker, TransformComponent.getComponentType());
+        if (mine == null || theirs == null || mine.getPosition().distance(theirs.getPosition()) > GUARD_REACH) {
+            return false;
+        }
+        EntityEffect effect = EntityEffect.getAssetMap().getAsset(spell.getEntityEffect());
+        EffectControllerComponent effects = attackerStore.getComponent(attacker,
+                EffectControllerComponent.getComponentType());
+        if (effect == null || effects == null || effects.hasEffect(effect)) {
+            return false;
+        }
+        float duration = (float) (spell.getDuration() * factors.getDuration());
+        return effects.addEffect(attacker, effect, duration, OverlapBehavior.OVERWRITE, attackerStore);
     }
 
     /**
