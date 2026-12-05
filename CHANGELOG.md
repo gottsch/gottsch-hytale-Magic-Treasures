@@ -49,9 +49,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Barrels, pots and coffins: 4% (was 8%).
   - Monster and boss drops are unchanged. Server owners can still scale chests with `ChestLootChance`.
   - Zone 1 chests give at most tier 2 loot. The game marks some zone 1 chests tier 3 or 4 (`Zone1_Encounters_Tier4`), and they gave Great gold jewelry near spawn.
+- The Guardian's Vambrace has a new look: overlapping silver plates flaring to the elbow, ringed with small sapphires there, and a square boss set with a perfect sapphire and a small one at each corner. Worn, it covers most of your forearm, taller than other bracers.
 - A worn bracer is hidden while you wear gauntlets or other hand armor, since their cuffs cut through it. It shows again when you take them off; rings stay on your fingers either way.
 
-## [1.2.1] - 2026-11-30
+## [1.2.1] - 2026-12-01
 
 ### Fixed
 
@@ -65,10 +66,10 @@ These came with 1.2.0 but were missing from its notes.
   - While the piece has the charge for a cast, every block costs 30% less stamina.
   - A blocked melee hit stuns the attacker for 1 second, every 8 seconds.
   - Its scroll is in chests and on monsters with the others.
-- **Guardian's Vambrace:** a named Legendary silver bracer of overlapping plates flaring to the elbow, ringed with small sapphires at the elbow and with a square boss set with a perfect sapphire and a small one at each corner.
+- **Guardian's Vambrace:** a named Legendary silver bracer set with a perfect sapphire.
   - Its Guard cuts a block's stamina by about half and stuns for 1.5 seconds, as often as every 4 seconds.
   - It never runs out or breaks, under a Curse of Vanishing.
-  - Worn, it covers most of your forearm, taller than other bracers, with its plates, the sapphire ring at the elbow and its boss.
+  - It shows when worn.
   - Found on bosses and in the deepest chests.
 
 ## [1.2.0] - 2026-11-19
